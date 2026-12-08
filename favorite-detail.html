@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="assets/css/site-fonts.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-catalog.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-header.css?v=20261115141314">
-<link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261126181500">
-<link rel="stylesheet" href="assets/css/quantity-controls.css?v=20261124121839">
+<link rel="stylesheet" href="assets/css/quantity-controls.css?v=20261126170000">
+<link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261127110300">
+<script src="assets/js/quantity-hold.js?v=20261126170000" defer></script>
 <script src="assets/js/site-header.js?v=20261105152159" defer></script>
 <style>
 :root{--neon:#1e40af;--neon-dark:#1e3a8a;--neon-glow:rgba(30,64,175,.12);--bg:#fff;--text-main:#1e293b;--text-muted:#64748b;--card-bg:#f8fafc;--header-bg:rgba(255,255,255,.95);--border-color:rgba(30,64,175,.12)}
@@ -107,9 +108,13 @@
 .dish-chat-box .detail-button:hover,
 .dish-chat-box .detail-button:focus,
 .dish-chat-box .detail-button:focus-visible,
+.dish-chat-box .detail-button:active,
 .dish-review-form .detail-button:hover,
 .dish-review-form .detail-button:focus,
-.dish-review-form .detail-button:focus-visible{background:transparent!important;color:var(--neon-dark)!important;border-color:var(--border-color)!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;outline:none!important}
+.dish-review-form .detail-button:focus-visible,
+.dish-review-form .detail-button:active{background:transparent!important;color:var(--neon-dark)!important;border-color:var(--border-color)!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
+.dish-review-form .detail-button{transition:transform .12s ease}
+.dish-review-form .detail-button:active{transform:translateY(2px)!important}
 [data-theme="dark"] .dish-chat-box textarea:focus,
 [data-theme="dark"] .dish-review-form textarea:focus,
 [data-theme="dark"] .dish-chat-box textarea:invalid,
@@ -121,10 +126,22 @@
 .detail-qty-control{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border-color);border-radius:12px;padding:4px;width:100%;max-width:100%;box-sizing:border-box;justify-content:space-between}.detail-actions>.detail-qty-control{flex:0 0 100%;}.detail-qty-control>.qty-btn{flex:1 1 0;min-width:0;}
 .detail-qty-control .qty-val{font-weight:700;font-size:16px;min-width:24px;text-align:center;color:var(--text-main)}
 .detail-qty-control .qty-btn{background:var(--card-bg)}
-.back-to-top{position:fixed;bottom:70px;right:16px;z-index:102;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:var(--card-bg);color:var(--neon);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s,box-shadow .3s;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--neon),0 0 14px var(--neon-glow)}
+.back-to-top{position:fixed;bottom:70px;right:16px;z-index:102;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--neon);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s,box-shadow .3s;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--neon),0 0 14px var(--neon-glow)}
 .back-to-top.visible{opacity:1;pointer-events:auto}.back-to-top:hover{transform:scale(1.05);box-shadow:0 0 0 2px var(--neon),0 0 22px var(--neon-glow)}.back-to-top svg{width:20px;height:20px;stroke:var(--neon);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:900px){.site-header{padding:12px 16px;flex-direction:column;gap:8px}.site-header .header-left{width:100%;justify-content:center;flex-wrap:wrap;gap:8px}.site-header .logo{font-size:18px;gap:10px;width:100%;justify-content:center}.site-header .logo-icon{width:36px;height:36px}.bottom-bar .header-right{width:100%;justify-content:center;align-items:center;gap:4px}.bottom-bar .icon-btn{width:40px;height:40px}}
 @media(max-width:600px){.detail-page{margin-top:16px}.detail-card{border-radius:14px}.detail-image{aspect-ratio:4/3}.recipe-step{gap:8px;padding:10px}.detail-section h2{font-size:18px}}
+.review-error-overlay{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.review-error-overlay.active{display:flex}
+.review-error-dialog{width:min(100%,420px);padding:26px 24px 22px;border:1px solid var(--border-color);border-radius:22px;background:var(--card-bg);color:var(--text-main);text-align:center;box-shadow:0 24px 70px rgba(15,23,42,.28),0 0 24px var(--neon-glow);animation:reviewErrorIn .2s ease-out}
+.review-error-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 14px;border:1px solid var(--border-color);border-radius:50%;background:var(--neon-glow);color:var(--neon-dark);font-size:26px;font-weight:800}
+.review-error-dialog h3{margin:0 0 9px;color:var(--neon-dark);font-size:20px;font-weight:800;line-height:1.25}
+.review-error-dialog p{margin:0 0 20px;color:var(--text-muted);font-size:14px;line-height:1.55}
+.review-error-close{min-width:132px;min-height:42px;padding:9px 18px;border:1px solid var(--neon);border-radius:11px;background:var(--neon);color:var(--bg);font:700 14px 'Rubik',sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.review-error-close:hover{box-shadow:0 0 14px var(--neon-glow)}
+.review-error-close:active{transform:translateY(1px)}
+@keyframes reviewErrorIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.dish-detail-tabs{scroll-behavior:smooth;scroll-padding-inline:8px}
+.dish-detail-tab,.dish-detail-tab:active,.dish-detail-tab:focus,.dish-detail-tab:focus-visible{background:transparent!important;box-shadow:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('site-theme')==='dark'?'dark':'light'}catch(e){}</script>
 </head>
@@ -176,6 +193,29 @@
     const validTypes=['dish','recipe','place'];
     const fallbackImages={dish:'/assets/images/default-dishes/noodles.jpg',recipe:'/assets/images/default-dishes/noodles.jpg'};
     function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
+    function revealDishTab(tabs,button){
+        const tabsRect=tabs.getBoundingClientRect(),buttonRect=button.getBoundingClientRect();
+        let delta=0;
+        if(buttonRect.left<tabsRect.left)delta=buttonRect.left-tabsRect.left;
+        else if(buttonRect.right>tabsRect.right)delta=buttonRect.right-tabsRect.right;
+        if(delta)tabs.scrollBy({left:delta,behavior:'smooth'});
+    }
+    function showReviewError(message){
+        let overlay=document.getElementById('reviewErrorOverlay');
+        if(!overlay){
+            overlay=node('div','review-error-overlay');overlay.id='reviewErrorOverlay';
+            overlay.innerHTML='<section class="review-error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="reviewErrorTitle" aria-describedby="reviewErrorMessage"><div class="review-error-icon" aria-hidden="true">!</div><h3 id="reviewErrorTitle"></h3><p id="reviewErrorMessage"></p><button class="review-error-close" type="button">Понятно</button></section>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('.review-error-close').addEventListener('click',function(){overlay.classList.remove('active')});
+            overlay.addEventListener('click',function(event){if(event.target===overlay)overlay.classList.remove('active')});
+            document.addEventListener('keydown',function(event){if(event.key==='Escape'&&overlay.classList.contains('active'))overlay.classList.remove('active')});
+        }
+        const buyerOnly=/только покупател/i.test(message);
+        overlay.querySelector('#reviewErrorTitle').textContent=buyerOnly?'Отзыв доступен покупателям':'Не удалось отправить отзыв';
+        overlay.querySelector('#reviewErrorMessage').textContent=buyerOnly?'Оставить отзыв можно после получения блюда.':message;
+        overlay.classList.add('active');
+        overlay.querySelector('.review-error-close').focus();
+    }
     function section(title){const wrap=node('section','detail-section');wrap.appendChild(node('h2','',title));return wrap;}
     function safeExternalUrl(value){try{const url=new URL(value,location.origin);return ['http:','https:','mailto:','tel:'].includes(url.protocol)?url.href:''}catch(e){return ''}}
     function parseArray(value){if(Array.isArray(value))return value;if(typeof value==='string'){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch(e){return []}}return []}
@@ -392,15 +432,15 @@
         ratingButton.addEventListener('click',function(){ratingOverlay.classList.add('active');ratingOverlay.querySelector('.dish-rating-option').focus()});
         ratingOverlay.addEventListener('click',function(event){if(event.target===ratingOverlay)ratingOverlay.classList.remove('active')});
         ratingOverlay.querySelectorAll('.dish-rating-option').forEach(function(option){option.addEventListener('click',function(){reviewForm.elements.rating.value=option.dataset.rating;const stars=option.querySelector('.dish-rating-stars').textContent;const label=option.lastElementChild.textContent;reviewForm.querySelector('.dish-rating-selected').innerHTML='<span class="dish-rating-stars">'+stars+'</span> — '+label;ratingOverlay.classList.remove('active');ratingButton.focus()})});
-        reviewForm.addEventListener('submit',async function(event){event.preventDefault();try{const response=await fetch('/api/dish_reviews.php?dish_id='+encodeURIComponent(item.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:reviewForm.elements.rating.value,review_text:reviewForm.elements.review_text.value})});const result=await response.json();if(!result.success)throw new Error(result.error||'Не удалось отправить отзыв');reviewForm.reset();reviewForm.appendChild(node('p','','Спасибо! Отзыв опубликован.'));}catch(error){alert(error.message)}});
+         reviewForm.addEventListener('submit',async function(event){event.preventDefault();try{const response=await fetch('/api/dish_reviews.php?dish_id='+encodeURIComponent(item.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:reviewForm.elements.rating.value,review_text:reviewForm.elements.review_text.value})});const result=await response.json();if(!result.success)throw new Error(result.error||'Не удалось отправить отзыв');reviewForm.reset();reviewForm.appendChild(node('p','','Спасибо! Отзыв опубликован.'));}catch(error){showReviewError(error.message||'Не удалось отправить отзыв')}});
         reviewsPanel.appendChild(reviewForm);
         tabData.forEach(function(tab,index){
             const button=node('button','dish-detail-tab'+(index===0?' active':''),tab[1]);button.type='button';tabs.appendChild(button);
             const panel=node('div','dish-tab-panel'+(index===0?' active':''),tab[2]);panels.appendChild(panel);
-            button.addEventListener('click',function(){tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});panels.querySelectorAll('.dish-tab-panel').forEach(function(p){p.classList.remove('active')});button.classList.add('active');panel.classList.add('active')});
+            button.addEventListener('click',function(){tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});panels.querySelectorAll('.dish-tab-panel').forEach(function(p){p.classList.remove('active')});button.classList.add('active');panel.classList.add('active');revealDishTab(tabs,button)});
         });
         const reviewTab=node('button','dish-detail-tab','Отзывы');reviewTab.type='button';tabs.appendChild(reviewTab);panels.appendChild(reviewsPanel);
-        reviewTab.addEventListener('click',function(){tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});panels.querySelectorAll('.dish-tab-panel').forEach(function(p){p.classList.remove('active')});reviewTab.classList.add('active');reviewsPanel.classList.add('active')});
+        reviewTab.addEventListener('click',function(){tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});panels.querySelectorAll('.dish-tab-panel').forEach(function(p){p.classList.remove('active')});reviewTab.classList.add('active');reviewsPanel.classList.add('active');revealDishTab(tabs,reviewTab)});
         body.append(tabs,panels);
         const seller=detailData.seller||{};
         const sellerCard=node('section','dish-seller-card');
