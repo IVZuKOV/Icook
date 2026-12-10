@@ -6,8 +6,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/author-avatar.css?v=20261120145819">
-<link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261126230609">
-<script src="assets/js/content-card-navigation.js?v=20261122120829" defer></script>
+<link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261126181500">
+<script src="assets/js/content-card-navigation.js?v=2026121001" defer></script>
 
 <style>
 /* --- CSS НАЧАЛО --- */
@@ -315,11 +315,14 @@ button, .btn, a, label {
 
 <section class="section-transparent"><h2 class="section-title"><svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Избранное</h2>
 <div class="favorites-toolbar-placeholder" aria-hidden="true"></div><div class="favorites-toolbar-sticky"><div class="favorites-toolbar">
+    <button id="favoritesCreateCollection" class="cc-favorites-create" type="button" hidden>Создать подборку</button>
+    <form id="favoritesCreateCollectionForm" class="cc-favorites-create-form" hidden><input name="name" maxlength="60" required placeholder="Название подборки" aria-label="Название подборки"><button type="submit">Добавить</button></form>
     <select id="favoritesFilter" class="favorites-filter" aria-label="Фильтр избранного">
         <option value="all">Все избранное</option>
         <option value="place">Места</option>
         <option value="recipe">Рецепты</option>
         <option value="dish">Блюда</option>
+        <option value="collections">Мои подборки</option>
     </select>
 </div></div>
 <div class="cards" id="favoritesGrid"></div>
@@ -608,7 +611,67 @@ document.addEventListener('DOMContentLoaded', function(){ updateCartBadge(); upd
 <script>
 let favoritesLoadVersion = 0;
 let favoritesPageEntries = null;
+let selectedFavoriteCollectionId = null;
 const favoriteHeartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+
+function renderFavoriteCollections(container, empty) {
+    container.replaceChildren();
+    const collections = window.IcookCardActions ? window.IcookCardActions.getCollections() : [];
+    const createButton = document.getElementById('favoritesCreateCollection');
+    const createForm = document.getElementById('favoritesCreateCollectionForm');
+    createButton.hidden = false;
+    if (selectedFavoriteCollectionId) {
+        const collection = collections.find(function (entry) { return entry.id === selectedFavoriteCollectionId; });
+        if (!collection) selectedFavoriteCollectionId = null;
+        else {
+            const header = document.createElement('div');
+            header.className = 'cc-collection-view-header';
+            const back = document.createElement('button');
+            back.type = 'button';
+            back.textContent = '‹ Подборки';
+            back.addEventListener('click', function () { selectedFavoriteCollectionId = null; loadFavorites(); });
+            header.appendChild(back);
+            const title = document.createElement('h3');
+            title.textContent = collection.name;
+            header.appendChild(title);
+            container.appendChild(header);
+            (Array.isArray(collection.items) ? collection.items : []).forEach(function (entry) {
+                if (!entry || entry.type !== 'dish' || !entry.item) return;
+                container.appendChild(createFavoriteCard(entry, entry.item));
+            });
+            empty.textContent = collection.items && collection.items.length ? '' : 'В этой подборке пока нет блюд';
+            empty.style.display = container.querySelector('.content-detail-card') ? 'none' : 'block';
+            createForm.hidden = true;
+            createForm.reset();
+            return;
+        }
+    }
+    collections.forEach(function (collection) {
+        const card = document.createElement('article');
+        card.className = 'cc-collection-card';
+        const info = document.createElement('div');
+        const title = document.createElement('h3');
+        title.textContent = collection.name || 'Подборка';
+        const count = document.createElement('p');
+        const items = Array.isArray(collection.items) ? collection.items : [];
+        count.textContent = items.length + (items.length === 1 ? ' блюдо' : items.length > 1 && items.length < 5 ? ' блюда' : ' блюд');
+        info.append(title, count);
+        const actions = document.createElement('div');
+        actions.className = 'cc-collection-card-actions';
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'cc-collection-open';
+        open.textContent = 'Открыть';
+        open.addEventListener('click', function () { selectedFavoriteCollectionId = collection.id; loadFavorites(); });
+        actions.appendChild(open);
+        card.append(info, actions);
+        container.appendChild(card);
+    });
+    empty.textContent = collections.length ? '' : 'Подборок пока нет. Создайте первую или добавьте блюдо в подборку через долгое нажатие на плитку.';
+    empty.style.display = collections.length ? 'none' : 'block';
+    createForm.hidden = true;
+    createForm.reset();
+}
 
 function createFavoriteHeart(entry) {
     const button = document.createElement('button');
@@ -626,7 +689,13 @@ function createFavoriteCard(entry, item) {
     card.className = 'card favorite-content-card content-detail-card';
     card.dataset.detailType = entry.type;
     card.dataset.detailId = String(entry.id);
-    if (entry.type === 'dish' && item.remaining_count !== null && item.remaining_count !== undefined) card.dataset.stockCount = String(item.remaining_count);
+    if (entry.type === 'dish') {
+        card.dataset.sellerId = String(item.user_id || item.seller_id || '');
+        card.dataset.categoryName = String(item.category_name || '');
+    }
+    if (entry.type === 'dish' && item.remaining_count !== null && item.remaining_count !== undefined) {
+        card.dataset.stockCount = String(item.remaining_count);
+    }
     const controls = document.createElement('div');
     controls.className = 'favorite-card-controls';
     if (entry.type === 'dish' || entry.type === 'recipe') {
@@ -826,6 +895,13 @@ async function loadFavorites() {
     const container = document.getElementById('favoritesGrid');
     const empty = document.getElementById('favoritesEmpty');
     const filter = document.getElementById('favoritesFilter').value;
+    if (filter === 'collections') {
+        renderFavoriteCollections(container, empty);
+        return;
+    }
+    document.getElementById('favoritesCreateCollection').hidden = true;
+    document.getElementById('favoritesCreateCollectionForm').hidden = true;
+    selectedFavoriteCollectionId = null;
     if (favoritesPageEntries === null) {
         favoritesPageEntries = window.getFavoriteContent().sort(function (a, b) { return b.addedAt - a.addedAt; });
     }
@@ -856,7 +932,21 @@ async function loadFavorites() {
     }
 }
 
-document.getElementById('favoritesFilter').addEventListener('change', loadFavorites);
+document.getElementById('favoritesFilter').addEventListener('change', function(){selectedFavoriteCollectionId=null;loadFavorites();});
+document.getElementById('favoritesCreateCollection').addEventListener('click',function(){
+    const form=document.getElementById('favoritesCreateCollectionForm');
+    form.hidden=!form.hidden;
+    if(!form.hidden)form.elements.name.focus();
+});
+document.getElementById('favoritesCreateCollectionForm').addEventListener('submit',function(event){
+    event.preventDefault();
+    const field=this.elements.name;
+    const collection=window.IcookCardActions&&window.IcookCardActions.createCollection(field.value);
+    if(collection){field.value='';selectedFavoriteCollectionId=collection.id;loadFavorites();}
+});
+document.addEventListener('icookcollectionschange',function(){
+    if(document.getElementById('favoritesFilter').value==='collections')loadFavorites();
+});
 (function(){
     const toolbar=document.querySelector('.favorites-toolbar-sticky');
     const placeholder=document.querySelector('.favorites-toolbar-placeholder');

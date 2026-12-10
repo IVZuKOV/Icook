@@ -284,7 +284,7 @@
     }
     function makeSimilarDishCard(dish){
         const card=node('article','card content-detail-card');
-        card.dataset.detailType='dish';card.dataset.detailId=String(dish.id);
+        card.dataset.detailType='dish';card.dataset.detailId=String(dish.id);card.dataset.sellerId=String(dish.user_id||dish.seller_id||'');card.dataset.categoryName=String(dish.category_name||'');
         if(dish.remaining_count!==null&&dish.remaining_count!==undefined)card.dataset.stockCount=String(dish.remaining_count);
         const detailUrl='favorite-detail.html?type=dish&id='+encodeURIComponent(dish.id);
         card.style.cursor='pointer';
@@ -453,7 +453,7 @@
         const chatButton=node('button','detail-button secondary','Написать продавцу');chatButton.type='button';
         chatButton.addEventListener('click',function(){openDishChat(item.id,seller.name||item.seller_name)});
         sellerCard.appendChild(chatButton);sellerCard.classList.add('dish-separated-card');
-        const similar=node('section','similar-dishes-section');similar.appendChild(node('h2','', 'Похожие блюда'));
+        const similar=node('section','similar-dishes-section');similar.id='similar-dishes';similar.appendChild(node('h2','', 'Похожие блюда'));
         const grid=node('div','cards cols-2 similar-dishes-grid');
         (detailData.similar||[]).forEach(function(d){grid.appendChild(makeSimilarDishCard(d))});
         similar.appendChild(grid);
@@ -518,6 +518,9 @@
             const item=Array.isArray(list)&&list[0];
             if(!data.success||!item)throw new Error('Материал не найден или больше недоступен.');
             type==='dish'?renderDish(item,data):renderRecipe(item);
+            if(type==='dish'&&location.hash==='#similar-dishes'){
+                requestAnimationFrame(function(){const section=document.getElementById('similar-dishes');if(section)section.scrollIntoView({behavior:'smooth',block:'start'});});
+            }
             document.title=(item.title||'Подробнее')+' — Я готовлю — ты ешь!';
         }catch(error){container.innerHTML='';container.appendChild(node('div','detail-state',error.message||'Не удалось загрузить материал.'))}
     }
