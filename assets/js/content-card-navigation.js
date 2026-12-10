@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    var LONG_PRESS_MS = 1500;
+    var LONG_PRESS_MS = 1200;
     var HIDDEN_KEY = 'icook:hidden-dishes:v1';
     var COLLECTIONS_KEY = 'icook:dish-collections:v1';
     var activePress = null;
@@ -22,6 +22,10 @@
 
     function isInteractiveTarget(target) {
         return !!(target && target.closest('a,button,input,select,textarea,[data-detail-ignore],.edit-pencil-icon'));
+    }
+
+    function isQuantityHoldTarget(target) {
+        return !!(target && target.closest('.qty-control > .qty-btn'));
     }
 
     function detailUrl(card) {
@@ -85,7 +89,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=2026121001';
+        link.href = 'assets/css/content-card-actions.css?v=2026121006';
         document.head.appendChild(link);
     }
 
@@ -111,10 +115,10 @@
         actionPanel.innerHTML =
             '<div class="cc-action-heading"><span class="cc-action-drag" aria-hidden="true"></span><strong class="cc-action-title">Действия с блюдом</strong><button class="cc-action-close" type="button" aria-label="Закрыть">×</button></div>' +
             '<div class="cc-action-list">' +
-                '<button type="button" data-card-action="favorite"><span class="cc-action-icon" aria-hidden="true">♡</span><span>В избранное</span></button>' +
+                '<button type="button" data-card-action="favorite"><span class="cc-action-icon cc-action-icon-heart" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><span>В избранное</span></button>' +
                 '<button type="button" data-card-action="collection"><span class="cc-action-icon" aria-hidden="true">▤</span><span>В подборку</span></button>' +
-                '<button type="button" data-card-action="share"><span class="cc-action-icon" aria-hidden="true">↗</span><span>Поделиться</span></button>' +
-                '<button type="button" data-card-action="similar"><span class="cc-action-icon" aria-hidden="true">⌕</span><span>Похожие</span></button>' +
+                '<button type="button" data-card-action="share"><span class="cc-action-icon cc-action-icon-share" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg></span><span>Поделиться</span></button>' +
+                '<button type="button" data-card-action="similar"><span class="cc-action-icon cc-action-icon-twins" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2.5 20c.4-3.2 2.2-5 5.5-5 2.2 0 3.8.8 4.7 2.4M21.5 20c-.4-3.2-2.2-5-5.5-5-2.2 0-3.8.8-4.7 2.4"/></svg></span><span>Похожие</span></button>' +
                 '<button type="button" data-card-action="chef"><span class="cc-action-icon" aria-hidden="true">♨</span><span>Блюда повара</span></button>' +
                 '<button type="button" data-card-action="hide"><span class="cc-action-icon" aria-hidden="true">⊘</span><span>Скрыть</span></button>' +
             '</div>' +
@@ -306,17 +310,48 @@
     }
 
     function shareCard(card) {
-        var url = new URL(detailUrl(card), window.location.href).href;
-        var data = { title: getCardItem(card).title, text: 'Посмотри это блюдо в «Я готовлю — ты ешь!»', url: url };
-        if (navigator.share) {
-            navigator.share(data).catch(function (error) {
-                if (error && error.name !== 'AbortError') notify('Не удалось открыть меню «Поделиться»');
-            });
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(function () { notify('Ссылка скопирована'); }, function () { notify('Не удалось скопировать ссылку'); });
+        var item = getCardItem(card);
+        var url = new URL('share-dish.php?id=' + encodeURIComponent(card.dataset.detailId), window.location.href).href;
+        var text = 'Посмотри это блюдо "' + item.title + '" в "Я готовлю — ты ешь!"';
+        var data = { title: item.title, text: text, url: url };
+
+        function shareWithWebApi() {
+            var shareRequest;
+            try {
+                shareRequest = navigator.share(data);
+            } catch (error) {
+                closeActionMenu();
+                notify('Не удалось открыть системное меню «Поделиться»');
+                return;
+            }
+            if (shareRequest && typeof shareRequest.then === 'function') {
+                shareRequest.then(closeActionMenu, function (error) {
+                    closeActionMenu();
+                    if (error && error.name !== 'AbortError') notify('Не удалось открыть системное меню «Поделиться»');
+                });
+            } else {
+                closeActionMenu();
+            }
+        }
+
+        if (typeof navigator.share === 'function') {
+            shareWithWebApi();
+            return;
+        }
+
+        try {
+            if (window.AndroidShare && typeof window.AndroidShare.shareText === 'function') {
+                window.AndroidShare.shareText(text + '\n' + url);
+                closeActionMenu();
+                return;
+            }
+        } catch (error) {}
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text + '\n' + url).then(function () { notify('Ссылка скопирована'); }, function () { notify('Не удалось скопировать ссылку'); });
         } else {
             var input = document.createElement('textarea');
-            input.value = url;
+            input.value = text + '\n' + url;
             input.style.position = 'fixed';
             input.style.opacity = '0';
             document.body.appendChild(input);
@@ -413,26 +448,95 @@
         toast._hideTimer = window.setTimeout(function () { toast.classList.remove('is-visible'); }, 2600);
     }
 
+    function copyRenderedStyles(source, target) {
+        var computed = window.getComputedStyle(source);
+        for (var i = 0; i < computed.length; i += 1) {
+            var property = computed[i];
+            target.style.setProperty(property, computed.getPropertyValue(property));
+        }
+        var sourceChildren = source.children;
+        var targetChildren = target.children;
+        for (var childIndex = 0; childIndex < sourceChildren.length; childIndex += 1) {
+            if (targetChildren[childIndex]) copyRenderedStyles(sourceChildren[childIndex], targetChildren[childIndex]);
+        }
+    }
+
+    function createTwoColumnClone(card) {
+        var sourceRect = card.getBoundingClientRect();
+        var grid = card.closest('.cards,.dishes-grid,.recipes-grid,.my-dishes-grid,.cart-items');
+        if (!grid || !document.body) {
+            var fallback = card.cloneNode(true);
+            copyRenderedStyles(card, fallback);
+            return { clone: fallback, width: sourceRect.width, height: sourceRect.height };
+        }
+
+        var gridRect = grid.getBoundingClientRect();
+        var measureStage = document.createElement('div');
+        measureStage.className = 'cc-action-layout-measure';
+        measureStage.setAttribute('aria-hidden', 'true');
+        measureStage.style.cssText = 'position:fixed;left:-100000px;top:0;opacity:0;pointer-events:none;z-index:-1;contain:layout style;';
+
+        var measureGrid = grid.cloneNode(false);
+        measureGrid.removeAttribute('id');
+        ['cols-1', 'cols-2', 'cols-4', 'layout-row', 'layout-cols-2', 'layout-cols-4'].forEach(function (className) {
+            measureGrid.classList.remove(className);
+        });
+        measureGrid.classList.add(grid.classList.contains('cart-items') ? 'layout-cols-2' : 'cols-2');
+        measureGrid.style.setProperty('width', gridRect.width + 'px', 'important');
+        measureGrid.style.setProperty('max-width', gridRect.width + 'px', 'important');
+        measureGrid.style.setProperty('min-width', '0', 'important');
+        measureGrid.style.setProperty('box-sizing', 'border-box', 'important');
+        measureGrid.style.setProperty('grid-template-columns', 'repeat(2,minmax(0,1fr))', 'important');
+
+        var measuredCard = card.cloneNode(true);
+        measureGrid.appendChild(measuredCard);
+        measureStage.appendChild(measureGrid);
+        document.body.appendChild(measureStage);
+
+        var measuredRect = measuredCard.getBoundingClientRect();
+        var clone = card.cloneNode(true);
+        copyRenderedStyles(measuredCard, clone);
+        measureStage.remove();
+        return {
+            clone: clone,
+            width: measuredRect.width || Math.max(0, (gridRect.width - 16) / 2),
+            height: measuredRect.height || sourceRect.height
+        };
+    }
+
     function openActionMenu(card) {
         if (!card || isProfilePage() || card.dataset.detailType !== 'dish' || !card.dataset.detailId) return;
         ensureActionUi();
         activeCard = card;
         currentCardItem = getCardItem(card);
-        var rect = card.getBoundingClientRect();
-        spotlight.replaceChildren(card.cloneNode(true));
-        var clone = spotlight.firstElementChild;
+        var presentation = createTwoColumnClone(card);
+        var clone = presentation.clone;
+        var rect = { width: presentation.width, height: presentation.height };
+        spotlight.replaceChildren(clone);
+        var sourceImages = card.querySelectorAll('img');
+        clone.querySelectorAll('img').forEach(function (image, index) {
+            var sourceImage = sourceImages[index];
+            var imageUrl = sourceImage && (sourceImage.currentSrc || sourceImage.src ||
+                sourceImage.getAttribute('data-src') || sourceImage.getAttribute('data-original'));
+            if (imageUrl) image.src = imageUrl;
+            image.loading = 'eager';
+            image.decoding = 'sync';
+        });
         clone.removeAttribute('id');
         clone.removeAttribute('role');
         clone.removeAttribute('tabindex');
         clone.setAttribute('aria-hidden', 'true');
         clone.querySelectorAll('[id]').forEach(function (element) { element.removeAttribute('id'); });
         clone.querySelectorAll('[tabindex]').forEach(function (element) { element.removeAttribute('tabindex'); });
-        spotlight.style.left = rect.left + 'px';
-        spotlight.style.top = rect.top + 'px';
+        clone.style.setProperty('width', rect.width + 'px', 'important');
+        clone.style.setProperty('height', rect.height + 'px', 'important');
+        clone.style.setProperty('max-height', 'none', 'important');
+        clone.style.setProperty('margin', '0', 'important');
+        var sideGap = window.innerWidth <= 600 ? 8 : 16;
+        spotlight.style.left = Math.max(0, window.innerWidth - rect.width - sideGap) + 'px';
+        spotlight.style.top = '16px';
         spotlight.style.width = rect.width + 'px';
         spotlight.style.height = rect.height + 'px';
-        spotlight.style.setProperty('--target-width', Math.min(rect.width * 1.05, window.innerWidth - 32, Math.max(rect.width, window.innerWidth * .48)) + 'px');
-        spotlight.style.setProperty('--target-height', Math.min(rect.height * 1.05, window.innerHeight * .56) + 'px');
         spotlight.classList.add('is-visible');
         backdrop.classList.add('is-visible');
         actionPanel.querySelector('.cc-action-title').textContent = currentCardItem.title || 'Действия с блюдом';
@@ -442,13 +546,6 @@
         actionPanel.setAttribute('aria-hidden', 'false');
         hideDialog.classList.remove('is-active');
         hideDialog.setAttribute('aria-hidden', 'true');
-        window.requestAnimationFrame(function () {
-            spotlight.classList.add('is-moving');
-            spotlight.style.left = Math.max(16, window.innerWidth - parseFloat(spotlight.style.getPropertyValue('--target-width')) - 16) + 'px';
-            spotlight.style.top = '16px';
-            spotlight.style.width = 'var(--target-width)';
-            spotlight.style.height = 'var(--target-height)';
-        });
     }
 
     function closeActionMenu() {
@@ -477,7 +574,8 @@
     }
 
     function prepare(root) {
-        if (root.nodeType === 1 && (root.classList.contains('cc-action-spotlight') || root.closest('.cc-action-spotlight'))) return;
+        if (root.nodeType === 1 && (root.classList.contains('cc-action-spotlight') || root.closest('.cc-action-spotlight') ||
+                root.classList.contains('cc-action-layout-measure') || root.closest('.cc-action-layout-measure'))) return;
         if (root.matches && root.matches('.content-detail-card[data-detail-type][data-detail-id]')) {
             root.setAttribute('role', 'link');
             root.setAttribute('tabindex', '0');
@@ -495,7 +593,7 @@
     }
 
     document.addEventListener('pointerdown', function (event) {
-        if (isProfilePage() || event.button !== 0 || !event.isPrimary || isInteractiveTarget(event.target)) return;
+        if (isProfilePage() || event.button !== 0 || !event.isPrimary || isQuantityHoldTarget(event.target)) return;
         var card = event.target.closest('.content-detail-card[data-detail-type="dish"][data-detail-id]');
         if (!card) return;
         cancelPress();
