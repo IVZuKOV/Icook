@@ -1,0 +1,195 @@
+/* Keep the spacing between content tiles consistent with the menu page. */
+.cards,
+.dishes-grid,
+.recipes-grid,
+.my-dishes-grid {
+    column-gap: 20px !important;
+    row-gap: 20px !important;
+}
+
+.card,
+.card *,
+.content-detail-card,
+.content-detail-card *,
+.favorite-content-card,
+.favorite-content-card * {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.recipes-grid.cols-4,
+.dishes-grid.cols-4 {
+    column-gap: 4px !important;
+    row-gap: 4px !important;
+}
+
+/* Keep dish price/weight directly above the cart button or quantity selector. */
+.content-detail-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.dish-card-photo {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+}
+
+.dish-card-photo > img {
+    display: block;
+    width: 100%;
+}
+
+.dish-discount-tile-badge {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 3;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #e84393;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.2;
+    text-shadow: 0 0 3px #fff, 0 0 7px rgba(255, 255, 255, .75);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .24), 0 0 6px rgba(255, 255, 255, .35);
+}
+
+.dish-sold-out {
+    position: relative;
+    filter: grayscale(.72);
+    opacity: .58 !important;
+}
+
+.dish-sold-out::after {
+    content: "Закончилось на сегодня";
+    position: absolute;
+    z-index: 5;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, .88);
+    color: #fff;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    pointer-events: none;
+}
+
+.dish-sold-out .btn,
+.dish-sold-out .qty-btn,
+.dish-sold-out .qty-control {
+    pointer-events: none;
+    opacity: .55;
+}
+
+[data-theme="dark"] .dish-sold-out::after {
+    background: rgba(15, 23, 42, .92);
+    color: #cbd5e1;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .28);
+}
+
+.detail-actions .detail-button:disabled {
+    background: var(--card-bg);
+    color: var(--text-muted);
+    border-color: var(--border-color);
+    box-shadow: none;
+    text-shadow: none;
+    filter: none;
+    opacity: .85;
+    cursor: not-allowed;
+}
+
+[data-theme="dark"] .detail-actions .detail-button:disabled {
+    background: #1e293b;
+    color: #94a3b8;
+}
+
+.back-to-top,
+.back-to-top:hover,
+.back-to-top:active,
+.back-to-top:focus,
+.back-to-top:focus-visible {
+    background: transparent !important;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.content-detail-card > .card-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.card-purchase-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-top: auto;
+}
+
+.card-purchase-area > .card-purchase-info {
+    margin: 0 !important;
+    line-height: 1.25;
+}
+
+.price-discount-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.price-original {
+    color: #1e40af !important;
+    font-size: .86em;
+    font-weight: 800;
+    text-decoration: line-through;
+    text-decoration-color: #dc2626;
+    text-decoration-thickness: 3px;
+    text-shadow: none !important;
+}
+
+[data-theme="dark"] .price-original {
+    color: #fff !important;
+}
+
+.price-discounted {
+    color: #e84393 !important;
+    font-weight: 900;
+    text-shadow: none !important;
+}
+
+.content-detail-card .card-purchase-area > .btn,
+.content-detail-card .card-purchase-area > .qty-control,
+.favorite-content-card .card-purchase-area > .btn,
+.favorite-content-card .card-purchase-area > .qty-control {
+    width: 100%;
+    margin: 0 !important;
+}
+
+.favorite-content-card .favorite-content-body > .card-purchase-area {
+    margin-top: auto;
+}
+
+@media (max-width: 768px) {
+    .cards,
+    .dishes-grid,
+    .recipes-grid,
+    .my-dishes-grid {
+        column-gap: 10px !important;
+        row-gap: 10px !important;
+    }
+
+    .recipes-grid.cols-4,
+    .dishes-grid.cols-4 {
+        column-gap: 4px !important;
+        row-gap: 4px !important;
+    }
+}

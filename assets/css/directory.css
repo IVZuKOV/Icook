@@ -33,6 +33,8 @@
 .contact-card:hover { transform: translateY(-3px); border-color: var(--neon); box-shadow: 0 12px 30px var(--neon-glow); }
 .contact-icon { display: grid; place-items: center; width: 54px; height: 54px; background: var(--neon-glow); border-radius: 17px; color: var(--neon-dark); margin-bottom: 24px; }
 .contact-icon svg { width: 26px; height: 26px; }
+.contact-phone-icon { transform: rotate(-8deg); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.contact-card:hover .contact-phone-icon { transform: rotate(0) scale(1.08); }
 .contact-card .contact-label { color: var(--text-muted); font-size: 14px; margin-bottom: 10px; }
 .contact-title { font-size: clamp(18px,3vw,24px); line-height: 1.3; font-weight: 700; color: var(--neon-dark); overflow-wrap: anywhere; }
 .contact-card .contact-action { color: var(--text-muted); font-size: 14px; margin-top: 22px; }

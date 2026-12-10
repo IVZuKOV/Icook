@@ -5,6 +5,9 @@
 <title>О нас — Я готовлю — ты ешь!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/author-avatar.css?v=20261120145819">
+<link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261126230609">
+<script src="assets/js/content-card-navigation.js?v=20261122120829" defer></script>
 
 <style>
 /* --- CSS НАЧАЛО --- */
@@ -250,17 +253,16 @@ button, .btn, a, label {
 }
 
     .qty-control{display:flex;align-items:center;gap:0;background:var(--card-bg);border:2px solid var(--neon);border-radius:12px;padding:2px;width:100%;justify-content:space-between;margin-top:auto;}
-    .qty-btn{width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:var(--neon-dark);cursor:pointer;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:0.2s;padding:0;min-width:32px;}
-    .qty-btn:hover{background:var(--neon-glow);color:var(--neon-dark);}
-    .qty-btn:active{background:var(--neon);color:#fff;transform:scale(0.9);}
     .qty-val{font-weight:700;font-size:16px;width:28px;text-align:center;color:var(--text-main);}
 </style>
 <link rel="stylesheet" href="assets/css/site-fonts.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-catalog.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-select.css?v=20261105152159">
-<script src="assets/js/site-select.js?v=20261105152159" defer></script>
-<link rel="stylesheet" href="assets/css/site-header.css?v=20261105152159">
+<script src="assets/js/site-select.js?v=20261122072403" defer></script>
+<link rel="stylesheet" href="assets/css/site-header.css?v=20261115141314">
 <script src="assets/js/site-header.js?v=20261105152159" defer></script>
+<link rel="stylesheet" href="assets/css/quantity-controls.css?v=20261126112359">
+<script src="assets/js/quantity-hold.js?v=20261126112634" defer></script>
 </head>
 <body>
 <div class="catalog-overlay" id="catalogOverlay" onclick="toggleCatalog()"></div>
@@ -442,7 +444,7 @@ function updateUI(){const u=JSON.parse(localStorage.getItem('user'));const authB
 function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.add('show');}
 function clearErrors(){document.querySelectorAll('.error-msg').forEach(e=>{e.textContent='';e.classList.remove('show');});}
 function setLoading(id, state){const b=document.getElementById(id);state?b.classList.add('loading'):b.classList.remove('loading');}
-function showToast(msg){const t=document.createElement('div');t.textContent=msg;Object.assign(t.style,{position:'fixed',bottom:'24px',right:'24px',background:'var(--card-bg)',color:'var(--neon-dark)',padding:'14px 20px',borderRadius:'12px',border:'1px solid var(--border-color)',boxShadow:'0 10px 30px var(--neon-glow)',zIndex:'10001',fontWeight:'600',transition:'all 0.3s',transform:'translateY(20px)',opacity:'0'});document.body.appendChild(t);requestAnimationFrame(()=>{t.style.transform='translateY(0)';t.style.opacity='1';});setTimeout(()=>{t.style.transform='translateY(20px)';t.style.opacity='0';setTimeout(()=>t.remove(),300);},3000);}
+function showToast(msg){const t=document.createElement('div');t.textContent=msg;Object.assign(t.style,{position:'fixed',bottom:'72px',right:'24px',background:'var(--card-bg)',color:'var(--neon-dark)',padding:'14px 20px',borderRadius:'12px',border:'1px solid var(--border-color)',boxShadow:'0 10px 30px var(--neon-glow)',zIndex:'10001',fontWeight:'600',transition:'all 0.3s',transform:'translateY(20px)',opacity:'0'});document.body.appendChild(t);requestAnimationFrame(()=>{t.style.transform='translateY(0)';t.style.opacity='1';});setTimeout(()=>{t.style.transform='translateY(20px)';t.style.opacity='0';setTimeout(()=>t.remove(),300);},3000);}
 async function login(){
 const e = document.getElementById('loginName').value.trim();
 const p = document.getElementById('loginPassword').value;
@@ -795,6 +797,16 @@ document.addEventListener('DOMContentLoaded', function(){ updateCartBadge(); upd
 // --- JS КОНЕЦ ---
 </script>
 
+<script src="assets/js/author-avatar.js?v=20261119161218"></script>
+<script>
+function addDishAuthorAvatars(container,dishes){
+    var authors=container.querySelectorAll('.card .chef');
+    dishes.forEach(function(dish,index){
+        var author=authors[index];
+        if(author)author.insertBefore(window.IcookAuthorAvatar.create(dish.seller_name||'Повар',dish.seller_avatar,dish.seller_avatar_version,dish.seller_avatar_crop),author.firstChild);
+    });
+}
+</script>
 <script>
 (async function loadPopularDishes(){
     try {
@@ -812,11 +824,17 @@ document.addEventListener('DOMContentLoaded', function(){ updateCartBadge(); upd
             var chef = d.seller_name || 'Повар';
             var desc = d.description || '';
             if(desc.length > 80) desc = desc.substring(0,80) + '...';
-            var weight = d.weight ? ' · ' + d.weight + 'г' : '';
+            var weightValue = d.weight == null ? '' : String(d.weight).trim();
+            var weight = weightValue ? ' · ' + (/[a-zа-я]/i.test(weightValue) ? weightValue : weightValue + ' г') : '';
             var cat = d.category_name ? '<span style="font-size:12px;color:var(--text-muted);">' + d.category_name + '</span>' : '';
-            html += '<div class="card">' + imgTag + '<div class="card-content">' + cat + '<div class="dish">' + d.title + '</div><div class="chef">' + chef + '</div><div class="desc">' + desc + '</div><div class="price">' + parseFloat(d.price).toFixed(0) + ' ₽' + weight + '</div><button class="btn" id="cartBtn-' + d.id + '" data-id="' + d.id + '" data-name="' + d.title.replace(/"/g,'&quot;') + '" data-chef="' + chef.replace(/"/g,'&quot;') + '" data-price="' + parseFloat(d.price).toFixed(0) + '" data-img="' + (img||'') + '" onclick="addToCartBtn(this)">В корзину</button></div></div>';
+            var discount = Math.max(0, Math.min(90, Number(d.discount_percent) || 0));
+            var salePrice = Math.round(Number(d.price) * (1 - discount / 100) * 100) / 100;
+            var priceLabel = discount > 0 ? '<span class="price-original">' + Number(d.price).toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽</span><span class="price-discounted">' + salePrice.toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽</span>' : salePrice.toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽';
+            var imageTile = img ? '<div class="dish-card-photo">' + imgTag + (discount > 0 ? '<span class="dish-discount-tile-badge">−' + discount + '%</span>' : '') + '</div>' : '';
+            html += '<div class="card content-detail-card" data-stock-count="' + (d.remaining_count === null || d.remaining_count === undefined ? '' : d.remaining_count) + '" data-detail-type="dish" data-detail-id="' + d.id + '">' + imageTile + '<div class="card-content">' + cat + '<div class="dish">' + d.title + '</div><div class="chef">' + chef + '</div><div class="desc">' + desc + '</div><div class="card-purchase-area"><div class="price card-purchase-info' + (discount > 0 ? ' price-discount-row' : '') + '">' + priceLabel + weight + '</div><button class="btn" id="cartBtn-' + d.id + '" data-id="' + d.id + '" data-name="' + d.title.replace(/"/g,'&quot;') + '" data-chef="' + chef.replace(/"/g,'&quot;') + '" data-price="' + salePrice + '" data-img="' + (img||'') + '" onclick="addToCartBtn(this)">В корзину</button></div></div></div>';
         });
         container.innerHTML = html;
+        addDishAuthorAvatars(container,data.dishes);
     } catch(e){ console.error('Load dishes error:', e); }
 })();
 </script>
@@ -861,11 +879,17 @@ document.addEventListener('DOMContentLoaded', function(){ updateCartBadge(); upd
                 var chef = d.seller_name || 'Повар';
                 var desc = d.description || '';
                 if(desc.length > 80) desc = desc.substring(0,80) + '...';
-                var weight = d.weight ? ' \u00b7 ' + d.weight + 'г' : '';
+                var weightValue = d.weight == null ? '' : String(d.weight).trim();
+                var weight = weightValue ? ' \u00b7 ' + (/[a-zа-я]/i.test(weightValue) ? weightValue : weightValue + ' г') : '';
                 var cat = d.category_name ? '<span style="font-size:12px;color:var(--text-muted);">' + d.category_name + '</span>' : '';
-                html += '<div class="card">' + imgTag + '<div class="card-content">' + cat + '<div class="dish">' + d.title + '</div><div class="chef">' + chef + '</div><div class="desc">' + desc + '</div><div class="price">' + parseFloat(d.price).toFixed(0) + ' \u20bd' + weight + '</div><button class="btn" id="cartBtn-' + d.id + '" data-id="' + d.id + '" data-name="' + d.title.replace(/"/g,'&quot;') + '" data-chef="' + chef.replace(/"/g,'&quot;') + '" data-price="' + parseFloat(d.price).toFixed(0) + '" data-img="' + (img||'') + '" onclick="addToCartBtn(this)">В корзину</button></div></div>';
+                var discount = Math.max(0, Math.min(90, Number(d.discount_percent) || 0));
+                var salePrice = Math.round(Number(d.price) * (1 - discount / 100) * 100) / 100;
+                var priceLabel = discount > 0 ? '<span class="price-original">' + Number(d.price).toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽</span><span class="price-discounted">' + salePrice.toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽</span>' : salePrice.toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽';
+                var imageTile = img ? '<div class="dish-card-photo">' + imgTag + (discount > 0 ? '<span class="dish-discount-tile-badge">−' + discount + '%</span>' : '') + '</div>' : '';
+                html += '<div class="card content-detail-card" data-stock-count="' + (d.remaining_count === null || d.remaining_count === undefined ? '' : d.remaining_count) + '" data-detail-type="dish" data-detail-id="' + d.id + '">' + imageTile + '<div class="card-content">' + cat + '<div class="dish">' + d.title + '</div><div class="chef">' + chef + '</div><div class="desc">' + desc + '</div><div class="card-purchase-area"><div class="price card-purchase-info' + (discount > 0 ? ' price-discount-row' : '') + '">' + priceLabel + weight + '</div><button class="btn" id="cartBtn-' + d.id + '" data-id="' + d.id + '" data-name="' + d.title.replace(/"/g,'&quot;') + '" data-chef="' + chef.replace(/"/g,'&quot;') + '" data-price="' + salePrice + '" data-img="' + (img||'') + '" onclick="addToCartBtn(this)">В корзину</button></div></div></div>';
             });
             container.innerHTML = html;
+            addDishAuthorAvatars(container,data.dishes);
         } catch(e){ console.error('Search error:', e); }
     }
 })();
@@ -891,12 +915,12 @@ document.addEventListener('DOMContentLoaded', function(){ updateCartBadge(); upd
 </script>
 
 <script src="assets/js/lang.js?v=20261021162340"></script>
-<script src="assets/js/notifications.js?v=20261021133630"></script>
+<script src="assets/js/notifications.js?v=20261115141314"></script>
 <script src="assets/js/footer.js?v=20261021131201"></script>
-<script src="assets/js/fav-badge.js?v=20261021133523"></script>
+<script src="assets/js/fav-badge.js?v=20261122141107"></script>
 <script src="assets/js/cart-sync.js?v=20261021162338"></script>
 <script src="assets/js/phone-country.js?v=20261105152151"></script><script src="assets/js/bubble-btn.js?v=20261105152151"></script>
-<script src="assets/js/site-catalog.js?v=20261105152159"></script>
+<script src="assets/js/site-catalog.js?v=20261124134252"></script>
 <script src="assets/js/auth-home.js?v=20261105152159"></script>
 <script src="assets/js/auth-email-flow.js?v=20261105152159"></script><style>
 .back-to-top{position:fixed;bottom:70px;right:16px;z-index:102;width:40px;height:40px;padding:0;border:none;border-radius:12px;background:transparent;color:#ffffff;font-family:'Montserrat',sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.3s,box-shadow 0.3s;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--neon),0 0 14px var(--neon-glow);}
@@ -919,5 +943,7 @@ document.addEventListener('DOMContentLoaded', function(){ updateCartBadge(); upd
     else init();
 })();
 </script>
+<script src="assets/js/modal-back.js?v=20261120145819" defer></script>
+<script src="assets/js/dish-stock-state.js?v=20261126125523" defer></script>
 </body>
 </html>

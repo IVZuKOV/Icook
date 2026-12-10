@@ -9,8 +9,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="assets/css/app.css?v=20261105152159">
+    <link rel="stylesheet" href="assets/css/app.css?v=20261126230609">
     <link rel="stylesheet" href="assets/css/menu.css?v=20261105152159">
+    <link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261126230609">
     
     <script>
         (function(){
@@ -93,6 +94,12 @@
     /* Панель продавца */
     .seller-panel { display: none; }
     .seller-panel.active { display: block; }
+    .category-picker{position:relative;display:grid;gap:9px;}
+    .category-picker input,.category-picker select{width:100%;padding:12px;border:1px solid var(--border-color);border-radius:10px;background:var(--card-bg);color:var(--text-main);font:inherit;}
+    .category-search-results{position:absolute;z-index:30;top:48px;left:0;right:0;max-height:240px;overflow:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--card-bg);box-shadow:0 8px 24px #0002;}
+    .category-search-results[hidden]{display:none;}
+    .category-search-result{display:block;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--border-color);background:transparent;color:var(--text-main);text-align:left;font:inherit;cursor:pointer;}
+    .category-search-result:hover{background:var(--neon-glow);}
 
     .tabs {
         display: flex;
@@ -374,7 +381,7 @@
 
     .toast {
         position: fixed;
-        bottom: 30px;
+        bottom: 72px;
         right: 30px;
         padding: 16px 28px;
         border-radius: 14px;
@@ -404,8 +411,9 @@
     </style>
 <link rel="stylesheet" href="assets/css/site-fonts.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-select.css?v=20261105152159">
-<script src="assets/js/site-select.js?v=20261105152159" defer></script>
-<link rel="stylesheet" href="assets/css/site-header.css?v=20261105152159">
+<link rel="stylesheet" href="assets/css/ingredient-autocomplete.css?v=20261123141759">
+<script src="assets/js/site-select.js?v=20261122072403" defer></script>
+<link rel="stylesheet" href="assets/css/site-header.css?v=20261115141314">
 <script src="assets/js/site-header.js?v=20261105152159" defer></script>
 </head>
 <body>
@@ -534,6 +542,7 @@
             <!-- Мои блюда -->
             <div class="tab-content active" id="tab-dishes">
                 <div class="my-dishes-grid" id="myDishesGrid"></div>
+                <div id="myDishesSentinel" class="feed-status" role="status" aria-live="polite" style="min-height:1.5em;margin:16px auto;text-align:center;color:var(--text-muted);font-size:14px;"></div>
                 <div class="empty-msg" id="noDishesMsg" style="display:none;">У вас пока нет блюд. Добавьте первое!</div>
             </div>
 
@@ -559,9 +568,17 @@
                             <input type="text" id="dishWeight" placeholder="400 г">
                         </div>
                     </div>
+                    <div class="form-group"><label>Скидка (%)</label><input type="number" id="dishDiscount" min="0" max="90" value="0" placeholder="0"></div>
+                    <div class="form-group"><label>Состав и энергетическая ценность *</label><div id="dishIngredients"></div><button type="button" class="btn" onclick="addDishIngredientRow()">＋ Ингредиент</button></div>
                     <div class="form-group">
-                        <label>Категория</label>
-                        <select id="dishCategory"></select>
+                        <label>Категория *</label>
+                        <div class="category-picker" id="dishCategoryPicker" data-category-picker data-title-id="dishTitle" data-description-id="dishDesc">
+                            <input type="search" data-category-search placeholder="Поиск категории..." autocomplete="off">
+                            <div class="category-search-results" data-category-results hidden></div>
+                            <select data-category-main aria-label="Основная категория"></select>
+                            <select data-category-sub aria-label="Подкатегория"></select>
+                            <select data-category-subsub aria-label="Дополнительная подкатегория"></select>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label>Фото</label>
@@ -628,9 +645,10 @@
     </footer>
 
     <script src="assets/js/config.js?v=20261105152159"></script>
-    <script src="assets/js/main.js?v=20261105152159"></script>
+    <script src="assets/js/main.js?v=20261122141107"></script>
     <script src="assets/js/cart.js?v=20260926044921"></script>
     <script src="assets/js/theme.js?v=20261105152159"></script>
+    <script src="assets/js/infinite-feed.js?v=20261127151511"></script>
     <script>
     function updateUI(){const u=JSON.parse(localStorage.getItem('user'));const authBtn=document.getElementById('authBtnIcon');const nameBtn=document.getElementById('userNameBtn');if(u&&u.name){if(authBtn)authBtn.style.display='none';if(nameBtn){nameBtn.classList.remove('expanded');nameBtn.style.display='flex';const letter=document.getElementById('userLetter');const marquee=document.getElementById('userMarquee');if(letter)letter.textContent=u.name.charAt(0).toUpperCase();if(marquee)marquee.textContent=u.name;setTimeout(function(){nameBtn.classList.add('expanded');},5000);}}else{if(authBtn)authBtn.style.display='flex';if(nameBtn){nameBtn.style.display='none';nameBtn.classList.remove('expanded');}}}
 
@@ -685,15 +703,7 @@
     }
 
     async function loadCategoriesForForm() {
-        var res = await fetch('/api/categories.php');
-        var data = await res.json();
-        if(data.success) {
-            var sel = document.getElementById('dishCategory');
-            sel.innerHTML = '<option value="">Без категории</option>';
-            data.categories.forEach(function(c){
-                sel.innerHTML += '<option value="'+c.id+'">'+c.name+'</option>';
-            });
-        }
+        // Shared tree picker loads the full category hierarchy.
     }
 
     function previewImage(input) {
@@ -708,23 +718,46 @@
         }
     }
 
+    function addDishIngredientRow(ingredient) {
+        ingredient = ingredient || {};
+        var row = document.createElement('div');
+        row.innerHTML = '<input class="dish-ingredient-name" type="text" maxlength="100" autocomplete="off" placeholder="Ингредиент" aria-label="Название ингредиента"><input type="number" min="0.01" step="0.01" placeholder="г" aria-label="Вес в граммах"><div class="dish-energy-field"><input type="number" min="0" max="10000" step="0.01" placeholder="кДж/100г" aria-label="Энергетическая ценность"><button class="dish-ingredient-remove" type="button" aria-label="Удалить ингредиент" title="Удалить ингредиент">×</button></div>';
+        var inputs = row.querySelectorAll('input');
+        inputs[0].value = ingredient.name || '';
+        inputs[1].value = ingredient.amount_grams || '';
+        inputs[2].value = ingredient.energy_kj_per_100g == null ? '' : ingredient.energy_kj_per_100g;
+        row.querySelector('.dish-ingredient-remove').onclick = function(){ row.remove(); };
+        document.getElementById('dishIngredients').appendChild(row);
+    }
     async function addDish() {
         var title = document.getElementById('dishTitle').value.trim();
         var desc = document.getElementById('dishDesc').value.trim();
         var price = document.getElementById('dishPrice').value;
         var weight = document.getElementById('dishWeight').value.trim();
-        var catId = document.getElementById('dishCategory').value;
+        var ingredients = Array.from(document.querySelectorAll('#dishIngredients input')).reduce(function(rows,input,index){
+            var pos = Math.floor(index / 3), part = index % 3;
+            rows[pos] = rows[pos] || {};
+            rows[pos][['name','amount_grams','energy_kj_per_100g'][part]] = input.value;
+            return rows;
+        }, []).filter(function(row){return row.name || row.amount_grams || row.energy_kj_per_100g});
+        var picker = document.getElementById('dishCategoryPicker');
+        var catId = picker && picker.getCategoryId ? picker.getCategoryId() : '';
         var imageInput = document.getElementById('dishImage');
 
         if(!title) { showToastMsg('Введите название'); return; }
         if(!price || price <= 0) { showToastMsg('Укажите цену'); return; }
+        if(!picker || !picker.querySelector('[data-category-main]').value) { showToastMsg('Выберите категорию'); return; }
+        if(!picker.querySelector('[data-category-sub]').value) { showToastMsg('Выберите подкатегорию'); return; }
 
         var formData = new FormData();
         formData.append('title', title);
         formData.append('description', desc);
         formData.append('price', price);
         formData.append('weight', weight);
+        formData.append('discount_percent', document.getElementById('dishDiscount').value || '0');
+        formData.append('ingredients', JSON.stringify(ingredients));
         formData.append('category_id', catId);
+        Object.keys(picker.getPath()).forEach(function(key){ formData.append(key, picker.getPath()[key]); });
         if(imageInput.files[0]) formData.append('image', imageInput.files[0]);
 
         var res = await fetch('/api/add_dish.php', { method:'POST', body: formData });
@@ -735,6 +768,9 @@
             document.getElementById('dishDesc').value = '';
             document.getElementById('dishPrice').value = '';
             document.getElementById('dishWeight').value = '';
+            document.getElementById('dishDiscount').value = '0';
+            document.getElementById('dishIngredients').replaceChildren();
+            addDishIngredientRow();
             document.getElementById('imagePreview').style.display = 'none';
             imageInput.value = '';
             switchTab('dishes', document.querySelectorAll('.tab-btn')[0]);
@@ -743,24 +779,31 @@
         }
     }
 
+    var myDishesFeed = null;
     async function loadMyDishes() {
-        var res = await fetch('/api/dishes.php?page=1&seller_id=0');
-        // Загружаем все блюда и фильтруем по сессии на сервере
         var profileRes = await fetch('/api/profile.php');
         var profileData = await profileRes.json();
         if(!profileData.success) return;
         var userId = profileData.user.id;
-        var dishesRes = await fetch('/api/dishes.php?page=1&seller_id='+userId);
-        var data = await dishesRes.json();
         var grid = document.getElementById('myDishesGrid');
         var empty = document.getElementById('noDishesMsg');
-        if(data.success && data.dishes.length > 0) {
-            empty.style.display = 'none';
-            grid.innerHTML = data.dishes.map(function(d){
+        if (!myDishesFeed) myDishesFeed = new InfiniteFeed({
+            grid: grid,
+            sentinel: document.getElementById('myDishesSentinel'),
+            url: '/api/dishes.php',
+            key: 'dishes',
+            loadingText: 'Загружаем ваши блюда…',
+            endText: 'Вы посмотрели все свои блюда',
+            params: function () { return {seller_id: userId}; },
+            emptyText: function () { return 'У вас пока нет блюд. Добавьте первое!'; },
+            onReset: function () { empty.style.display = 'none'; },
+            onTotal: function (total) { empty.style.display = total ? 'none' : 'block'; },
+            render: function (dishes) {
+                grid.insertAdjacentHTML('beforeend', dishes.map(function(d){
                 var imgSrc = d.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&auto=format&fit=crop';
                 var statusClass = d.is_available == 1 ? 'on' : 'off';
                 var statusText = d.is_available == 1 ? 'Активно' : 'Скрыто';
-                return '<div class="my-dish-card">' +
+                return '<div class="my-dish-card" data-stock-count="' + (d.remaining_count === null || d.remaining_count === undefined ? '' : d.remaining_count) + '">' +
                     '<img src="'+imgSrc+'" alt="'+d.title+'">' +
                     '<div class="card-body">' +
                         '<span class="dish-status '+statusClass+'">'+statusText+'</span>' +
@@ -771,11 +814,10 @@
                             '<button class="btn-delete" onclick="deleteDish('+d.id+')">Удалить</button>' +
                         '</div>' +
                     '</div></div>';
-            }).join('');
-        } else {
-            grid.innerHTML = '';
-            empty.style.display = 'block';
-        }
+                }).join(''));
+            }
+        });
+        return myDishesFeed.reset();
     }
 
     async function toggleDish(id) {
@@ -856,12 +898,14 @@
 
     document.addEventListener('DOMContentLoaded', function(){
         updateUI(); updateCartBadge(); checkSeller();
+        addDishIngredientRow();
         if(typeof hideCurrentPageInCatalog === 'function') hideCurrentPageInCatalog();
     });
     </script>
 <script src="assets/js/lang.js?v=20261021162340"></script>
-<script src="assets/js/notifications.js?v=20261021133630"></script>
+<script src="assets/js/notifications.js?v=20261115141314"></script>
 <script src="assets/js/footer.js?v=20261021131201"></script>
-<script src="assets/js/fav-badge.js?v=20261021133523"></script>
-<script src="assets/js/phone-country.js?v=20261105152151"></script><script src="assets/js/bubble-btn.js?v=20261105152151"></script><script src="assets/js/auth-unified.js?v=20261105152301"></script></body>
+<script src="assets/js/fav-badge.js?v=20261122141107"></script>
+<script src="assets/js/phone-country.js?v=20261105152151"></script><script src="assets/js/bubble-btn.js?v=20261105152151"></script><script src="assets/js/auth-unified.js?v=20261105152301"></script><script src="assets/js/modal-back.js?v=20261120145819" defer></script><script src="assets/js/ingredient-autocomplete.js?v=20261123141759"></script></body>
+<script src="assets/js/category-picker.js?v=20261119135250"></script>
 </html>

@@ -8,17 +8,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <!-- Подключаем общие стили -->
-<link rel="stylesheet" href="assets/css/app.css?v=20261105152159">
-<link rel="stylesheet" href="assets/css/content-favorites.css?v=20261101115550">
+<link rel="stylesheet" href="assets/css/app.css?v=20261126230609">
+<link rel="stylesheet" href="assets/css/content-favorites.css?v=20261124124816">
+<link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261126230609">
+<link rel="stylesheet" href="assets/css/author-avatar.css?v=20261120145819">
+<script src="assets/js/content-card-navigation.js?v=20261122120829" defer></script>
 
 <style>
 /* Специфичные стили только для контента рецептов */
-.recipes-page{padding:50px 20px 30px;max-width:1200px;margin:0 auto;text-align:center;}
+.recipes-page{padding:30px 20px;max-width:1200px;margin:0 auto;text-align:center;}
 .page-title{font-size:clamp(32px, 5vw, 48px);font-weight:900;color:var(--neon-dark);text-shadow:0 0 15px var(--neon-glow);margin-bottom:8px;}
 .page-desc{color:var(--text-muted);margin-bottom:30px;}
-.recipes-toolbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px;}
-.recipes-toolbar .search-input{max-width:340px;width:100%;padding:12px 16px;border:2px solid var(--border-color);border-radius:12px;background:var(--card-bg);color:var(--text-main);font-family:'Montserrat',sans-serif;font-size:14px;}
+.recipes-toolbar{position:sticky;top:0;z-index:110;display:grid;gap:9px;margin:0 -20px 22px;padding:10px max(20px,calc((100% - 1160px)/2));background:var(--header-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);box-shadow:0 6px 22px rgba(15,23,42,.08);text-align:left;}
+.recipes-toolbar .search-input{width:100%;padding:12px 16px;border:2px solid var(--border-color);border-radius:12px;background:var(--card-bg);color:var(--text-main);font:inherit;font-size:14px;}
 .recipes-toolbar .search-input:focus{outline:none;border-color:var(--neon);}
+.recipe-filter-row{display:flex;gap:10px;width:100%;align-items:center;}
+.recipe-filter-row select{min-width:0;padding:11px 38px 11px 14px;border:2px solid var(--border-color);border-radius:12px;background:var(--card-bg);color:var(--text-main);font:inherit;font-size:14px;font-weight:700;}
+.recipe-filter-row #recipeCategory{flex:1 1 auto;}
+.recipe-filter-row .site-select{min-width:0;width:auto;}
+.recipe-filter-row .site-select[data-select-class~="recipe-category-filter"]{flex:1 1 auto;min-width:0;}
+.layout-cycle{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;padding:5px;border:1px solid rgba(30,64,175,.24);border-radius:12px;background:rgba(30,64,175,.06);color:var(--neon-dark);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s,transform .15s;}
+.layout-cycle:hover{background:rgba(30,64,175,.12);border-color:rgba(30,64,175,.42);}
+.layout-cycle:active{transform:scale(.96);}
+.layout-cycle .site-select-layout-icon{display:block;width:34px;height:24px;flex:0 0 auto;}
+.layout-cycle .layout-icon-cell{fill:rgba(30,64,175,.08);stroke:#1e40af;stroke-width:1.6;}
+[data-theme="dark"] .layout-cycle{background:rgba(148,163,184,.1);border-color:rgba(203,213,225,.22);backdrop-filter:blur(14px);}
+[data-theme="dark"] .layout-cycle .layout-icon-cell{fill:rgba(148,163,184,.12);stroke:rgba(203,213,225,.82);}
+[data-theme="dark"] .layout-cycle:hover .layout-icon-cell{fill:rgba(203,213,225,.24);}
 .add-recipe-cta{position:fixed;top:72px;right:16px;z-index:95;width:28px;height:28px;padding:0;border:none;border-radius:8px;background:transparent;color:#ffffff;font-family:'Montserrat',sans-serif;cursor:pointer;transition:opacity 3s ease,transform 0.3s ease,box-shadow 0.3s ease;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--neon),0 0 7px var(--neon-glow);}
 .add-recipe-cta svg{width:13px;height:13px;stroke:var(--neon);fill:none;stroke-width:3;stroke-linecap:round;}
 .add-recipe-cta:hover{transform:scale(1.05);box-shadow:0 0 0 2px var(--neon),0 0 11px var(--neon-glow);}
@@ -28,17 +44,27 @@
 .back-to-top.visible{opacity:1;pointer-events:auto;}
 .back-to-top:hover{transform:scale(1.05);box-shadow:0 0 0 2px var(--neon),0 0 22px var(--neon-glow);}
 .back-to-top svg{width:20px;height:20px;stroke:var(--neon);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.recipes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;text-align:left;}
-.recipe-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;overflow:hidden;transition:all 0.3s;box-shadow:0 8px 30px rgba(0,0,0,0.08);position:relative;}
-.recipe-card:hover{transform:translateY(-4px);border-color:var(--neon);box-shadow:0 10px 35px var(--neon-glow),0 0 25px rgba(30,64,175,0.1);}
-.recipe-card .recipe-img{width:100%;height:180px;object-fit:cover;display:block;background:var(--neon-glow);}
-.recipe-card .recipe-body{padding:16px 18px 18px;}
-.recipe-card .recipe-title{font-size:17px;font-weight:800;color:var(--text-main);margin-bottom:6px;}
-.recipe-card .recipe-author{font-size:12px;font-weight:700;color:var(--neon-dark);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.recipes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;text-align:left;}
+.recipes-grid.cols-1{grid-template-columns:minmax(0,1fr);}
+.recipes-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.recipes-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.recipe-card{min-width:0;display:flex;flex-direction:column;background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;overflow:hidden;transition:all 0.3s;box-shadow:0 8px 30px rgba(0,0,0,0.08);position:relative;cursor:pointer;}
+.recipes-grid.cols-2 .recipe-card>.content-fav-btn,.recipes-grid.cols-4 .recipe-card>.content-fav-btn{top:4px;right:4px;}
+.recipes-grid.cols-4 .recipe-card .recipe-img{aspect-ratio:16/9;}
+.recipes-grid.cols-4 .recipe-card .recipe-body{padding:8px;}
+.recipes-grid.cols-4 .recipe-card .recipe-author,.recipes-grid.cols-4 .recipe-card .recipe-category,.recipes-grid.cols-4 .recipe-card .recipe-text{display:none;}
+.recipes-grid.cols-4 .recipe-card .recipe-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:1.25;margin:0 0 6px;}
+.recipe-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--neon);box-shadow:0 10px 30px var(--neon-glow),0 0 20px rgba(30,64,175,0.1);}
+.recipe-card .recipe-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--neon-glow);transition:transform .4s;}
+.recipe-card:hover .recipe-img{transform:scale(1.05);}
+.recipe-card .recipe-body{flex:1;display:flex;flex-direction:column;padding:18px;background:var(--card-bg);min-width:0;}
+.recipe-card .recipe-title{font-size:clamp(15px,1.5vw,20px);line-height:1.3;font-weight:800;color:var(--text-main);margin-bottom:6px;}
+.recipe-card .recipe-author{font-size:13px;font-weight:700;color:var(--neon-dark);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
 .recipe-card .recipe-author .author-letter{width:20px;height:20px;border-radius:50%;background:var(--neon-glow);display:inline-flex;align-items:center;justify-content:center;font-size:11px;}
-.recipe-card .recipe-text{font-size:13px;line-height:1.6;color:var(--text-muted);white-space:pre-wrap;max-height:126px;overflow:hidden;position:relative;}
+.recipe-category{margin-bottom:8px;color:var(--neon-dark);font-size:12px;font-weight:700;}
+.recipe-card .recipe-text{font-size:14px;line-height:1.5;color:var(--text-muted);white-space:pre-wrap;max-height:126px;overflow:hidden;position:relative;margin-bottom:12px;}
 .recipe-card .recipe-text.expanded{max-height:none;}
-.recipe-card .recipe-more{margin-top:8px;font-size:12px;font-weight:700;color:var(--neon-dark);cursor:pointer;background:none;border:none;padding:0;font-family:'Montserrat',sans-serif;}
+.recipe-card .recipe-more{margin-top:auto;font-size:12px;font-weight:700;color:var(--neon-dark);cursor:pointer;background:none;border:none;padding:8px 0 0;font:inherit;text-align:left;}
 .recipes-empty{grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px 10px;}
 .recipes-loading{grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px 10px;}
 .load-more-wrap{margin-top:26px;}
@@ -50,6 +76,24 @@
 .logo{font-size:18px;gap:10px;order:1;width:100%;justify-content:center;}
 
 .header-right{width:100%;justify-content:space-between;align-items:center;gap:8px;}
+}
+@media(max-width:700px){
+ .recipes-page{padding:22px 12px;}
+ .recipes-toolbar{margin:0 -12px 18px;padding:9px 12px;}
+ .recipe-filter-row{gap:7px;}
+ .recipe-filter-row select{padding:10px 28px 10px 10px;font-size:12px;}
+  .layout-cycle{width:40px;height:40px;flex-basis:40px;padding:4px;}
+ .recipes-grid{gap:10px;}
+ .recipe-card .recipe-body{padding:10px;}
+ .recipe-card .recipe-title{font-size:14px;}
+ .recipe-card .recipe-author{font-size:11px;}
+ .recipe-card .recipe-text{font-size:12px;}
+}
+@media(max-width:420px){
+ .recipes-grid.cols-4{gap:5px;}
+ .recipes-grid.cols-4 .recipe-body{padding:6px;}
+ .recipes-grid.cols-4 .recipe-title{font-size:11px;}
+  .recipes-grid.cols-4 .recipe-author,.recipes-grid.cols-4 .recipe-text,.recipes-grid.cols-4 .recipe-more{font-size:9px;}
 }
 
 .bottom-bar{height:56px;min-height:56px;max-height:56px;position:fixed;bottom:0;left:0;right:0;z-index:100;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:8px;backdrop-filter:blur(16px);background:var(--header-bg);border-top:1px solid var(--border-color);box-shadow:0 -4px 30px rgba(30,64,175,0.1);}
@@ -102,8 +146,8 @@ button, .btn, a, label {
 <link rel="stylesheet" href="assets/css/site-fonts.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-catalog.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-select.css?v=20261105152159">
-<script src="assets/js/site-select.js?v=20261105152159" defer></script>
-<link rel="stylesheet" href="assets/css/site-header.css?v=20261105152159">
+<script src="assets/js/site-select.js?v=20261122072403" defer></script>
+<link rel="stylesheet" href="assets/css/site-header.css?v=20261115141314">
 <script src="assets/js/site-header.js?v=20261105152159" defer></script>
 </head>
 <body>
@@ -152,8 +196,17 @@ button, .btn, a, label {
 <p class="page-desc">Домашние рецепты от наших поваров — готовьте и делитесь своими</p>
 <div class="recipes-toolbar">
 <input type="text" class="search-input" id="recipeSearch" placeholder="Поиск рецептов...">
+<div class="recipe-filter-row">
+<select id="recipeCategory" class="recipe-category-filter" aria-label="Категория рецептов"><option value="0">Все категории</option></select>
+<button type="button" class="layout-cycle" data-layout-target="#recipesGrid" data-layout-columns="2" aria-label="Показать 2 плитки в строке" title="Показать 2 в строке">
+<svg class="site-select-layout-icon" viewBox="0 0 40 28" aria-hidden="true" focusable="false">
+<rect class="layout-icon-cell" x="6.5" y="1.5" width="12" height="12" rx="2.5"/><rect class="layout-icon-cell" x="21.5" y="1.5" width="12" height="12" rx="2.5"/>
+<rect class="layout-icon-cell" x="6.5" y="14.5" width="12" height="12" rx="2.5"/><rect class="layout-icon-cell" x="21.5" y="14.5" width="12" height="12" rx="2.5"/>
+</svg>
+</button>
 </div>
-<div class="recipes-grid" id="recipesGrid"><div class="recipes-loading">Загружаем рецепты...</div></div>
+</div>
+<div class="recipes-grid cols-2" id="recipesGrid"><div class="recipes-loading">Загружаем рецепты...</div></div>
 <div class="feed-status" id="recipesSentinel" role="status" aria-live="polite"></div>
 </section>
 
@@ -203,13 +256,15 @@ button, .btn, a, label {
         © 2026 Я готовлю — ты ешь!
     </footer>
 
-<script src="assets/js/infinite-feed.js?v=20261105152159"></script>
-<script src="assets/js/main.js?v=20261105152159"></script>
+<script src="assets/js/infinite-feed.js?v=20261127151511"></script>
+<script src="assets/js/main.js?v=20261122141107"></script>
 <script src="assets/js/favorites-store.js?v=20261101115409"></script>
+<script src="assets/js/author-avatar.js?v=20261119161218"></script>
 <script>
 // --- JS РЕЦЕПТОВ ---
 let recipesFeed = null;
 let recipesSearchTimer = null;
+let recipesCategoryId = 0;
 
 function updateUI(){const u=JSON.parse(localStorage.getItem('user'));const authBtn=document.getElementById('authBtnIcon');const nameBtn=document.getElementById('userNameBtn');if(u&&u.name){if(authBtn)authBtn.style.display='none';if(nameBtn){nameBtn.classList.remove('expanded');nameBtn.style.display='flex';const letter=document.getElementById('userLetter');if(letter)letter.textContent=u.name.charAt(0).toUpperCase();}}else{if(authBtn)authBtn.style.display='flex';if(nameBtn){nameBtn.style.display='none';nameBtn.classList.remove('expanded');}}}
 
@@ -270,24 +325,55 @@ function renderRecipes(recipes) {
                 '" data-favorite-type="recipe" data-favorite-id="' + escapeHtml(r.id) +
                 '" data-favorite-item="' + escapeHtml(favoriteItem) +
                 '" aria-label="Добавить рецепт в избранное"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>';
-            return '<div class="recipe-card">' + favoriteButton + img +
+            return '<div class="recipe-card content-detail-card" data-detail-type="recipe" data-detail-id="' + escapeHtml(r.id) + '">' + favoriteButton + img +
             '<div class="recipe-body">' +
                 '<div class="recipe-title">' + escapeHtml(r.title) + '</div>' +
                 '<div class="recipe-author"><span class="author-letter">' + letter + '</span>' + author + '</div>' +
+                (r.category_name ? '<div class="recipe-category">' + escapeHtml(r.category_name) + '</div>' : '') +
                 '<div class="recipe-text" id="rtxt-' + r.id + '">' + text + '</div>' +
-                (text.length > 260 ? '<button class="recipe-more" onclick="toggleRecipeText(' + r.id + ')">Показать полностью</button>' : '') +
             '</div></div>';
     }).join('');
     grid.insertAdjacentHTML('beforeend', cards);
+    const newCards = Array.from(grid.querySelectorAll('.recipe-card')).slice(-recipes.length);
+    newCards.forEach(function (card, index) {
+        const authorBadge = card.querySelector('.author-letter');
+        if (authorBadge) authorBadge.replaceWith(window.IcookAuthorAvatar.create(recipes[index].author_name, recipes[index].author_avatar, recipes[index].author_avatar_version, recipes[index].author_avatar_crop));
+    });
 }
 
-function toggleRecipeText(id) {
-    const el = document.getElementById('rtxt-' + id);
-    if (!el) return;
-    const expanded = el.classList.toggle('expanded');
-    const btn = el.nextElementSibling;
-    if (btn && btn.classList.contains('recipe-more')) {
-        btn.textContent = expanded ? 'Свернуть' : 'Показать полностью';
+async function loadRecipeCategories() {
+    const select = document.getElementById('recipeCategory');
+    try {
+        const response = await fetch('/api/categories.php');
+        const data = await response.json();
+        if (!data.success) return;
+        const categories = data.categories || [];
+        const byId = new Map(categories.map(function (item) { return [Number(item.id), item]; }));
+        const paths = categories.map(function (item) {
+            const names = [];
+            let parent = item;
+            while (parent) {
+                names.unshift(parent.name);
+                parent = parent.parent_id ? byId.get(Number(parent.parent_id)) : null;
+            }
+            return {item: item, path: names.join(' › '), root: names[0]};
+        });
+        const roots = new Set(paths.map(function (entry) { return entry.root; }));
+        select.innerHTML = '<option value="0">Все категории</option>';
+        roots.forEach(function (rootName) {
+            const group = document.createElement('optgroup');
+            group.label = rootName;
+            paths.filter(function (entry) { return entry.root === rootName; }).forEach(function (entry) {
+                const option = document.createElement('option');
+                option.value = entry.item.id;
+                option.textContent = entry.path;
+                group.appendChild(option);
+            });
+            select.appendChild(group);
+        });
+        select.value = String(recipesCategoryId);
+    } catch (error) {
+        console.error('Не удалось загрузить категории рецептов', error);
     }
 }
 
@@ -297,7 +383,11 @@ async function fetchRecipes(reset) {
         sentinel: document.getElementById('recipesSentinel'),
         url: '/api/recipes.php', key: 'recipes', loadingText: 'Загружаем рецепты…',
         endText: 'Вы посмотрели все рецепты',
-        params: function () { return {search: document.getElementById('recipeSearch').value.trim()}; },
+        params: function () {
+            const params = {search: document.getElementById('recipeSearch').value.trim()};
+            if (recipesCategoryId) params.category_id = recipesCategoryId;
+            return params;
+        },
         emptyText: function () { return document.getElementById('recipeSearch').value.trim() ? 'Рецепты не найдены. Попробуйте изменить поиск.' : 'Рецептов пока нет. Будьте первым — добавьте свой рецепт!'; },
         render: renderRecipes
     });
@@ -319,10 +409,15 @@ document.addEventListener('DOMContentLoaded', function(){
     updateUI();
     updateCartBadge();
     if(typeof hideCurrentPageInCatalog === 'function') hideCurrentPageInCatalog();
+    loadRecipeCategories();
     fetchRecipes(true);
     document.getElementById('recipeSearch').addEventListener('input', function(){
         clearTimeout(recipesSearchTimer);
         recipesSearchTimer = setTimeout(function(){ fetchRecipes(true); }, 350);
+    });
+    document.getElementById('recipeCategory').addEventListener('change', function(){
+        recipesCategoryId = Number(this.value) || 0;
+        fetchRecipes(true);
     });
     // После успешной авторизации — перебросить в «Мои рецепты»
     try {
@@ -340,11 +435,11 @@ document.addEventListener('DOMContentLoaded', function(){
 
 
 <script src="assets/js/lang.js?v=20261021162340"></script>
-<script src="assets/js/notifications.js?v=20261021133630"></script>
+<script src="assets/js/notifications.js?v=20261115141314"></script>
 <script src="assets/js/footer.js?v=20261021131201"></script>
-<script src="assets/js/fav-badge.js?v=20261021133523"></script>
+<script src="assets/js/fav-badge.js?v=20261122141107"></script>
 <script src="assets/js/cart-sync.js?v=20261021162338"></script><script src="assets/js/phone-country.js?v=20261105152151"></script><script src="assets/js/bubble-btn.js?v=20261105152151"></script>
-<script src="assets/js/site-catalog.js?v=20261105152159"></script>
+<script src="assets/js/site-catalog.js?v=20261124134252"></script>
 <script src="assets/js/auth-home.js?v=20261105152159"></script>
-<script src="assets/js/auth-email-flow.js?v=20261105152159"></script></body>
+<script src="assets/js/auth-email-flow.js?v=20261105152159"></script><script src="assets/js/modal-back.js?v=20261120145819" defer></script></body>
 </html>

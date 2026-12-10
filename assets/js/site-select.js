@@ -45,6 +45,19 @@
             return !option.disabled && !option.hidden && !(option.parentElement.tagName === 'OPTGROUP' && option.parentElement.disabled);
         });
     }
+    function layoutSvg(count) {
+        count = Number(count);
+        if (![1, 4, 8].includes(count)) return '';
+        var columns = count === 1 ? 1 : count === 4 ? 2 : 4;
+        var rows = count / columns, cell = count === 1 ? 18 : count === 4 ? 11 : 7, gap = count === 1 ? 0 : count === 4 ? 3 : 2;
+        var width = columns * cell + (columns - 1) * gap;
+        var height = rows * cell + (rows - 1) * gap;
+        var x0 = (40 - width) / 2, y0 = (28 - height) / 2, rects = '';
+        for (var row = 0; row < rows; row++) for (var col = 0; col < columns; col++) {
+            rects += '<rect class="layout-icon-cell" x="' + (x0 + col * (cell + gap)) + '" y="' + (y0 + row * (cell + gap)) + '" width="' + cell + '" height="' + cell + '" rx="2.5"/>';
+        }
+        return '<svg class="site-select-layout-icon" viewBox="0 0 40 28" aria-hidden="true" focusable="false">' + rects + '</svg>';
+    }
     function choose(state, index) {
         if (available(state).indexOf(index) < 0) return;
         state.select.selectedIndex = index;
@@ -177,6 +190,25 @@
         });
     }).observe(document.body, {childList: true, subtree: true});
     document.addEventListener('click', function (event) {
+        var layoutButton = event.target.closest && event.target.closest('.layout-cycle');
+        if (layoutButton) {
+            var columns = Number(layoutButton.dataset.layoutColumns) || 2;
+            var cycle = [2, 4, 1];
+            var next = cycle[(cycle.indexOf(columns) + 1) % cycle.length];
+            var grid = document.querySelector(layoutButton.dataset.layoutTarget);
+            if (grid) {
+                layoutButton.dataset.layoutColumns = String(next);
+                var gridClass = layoutButton.dataset.layoutGridClass
+                    || (grid.id === 'dishesGrid' ? 'dishes-grid' : grid.id === 'recipesGrid' ? 'recipes-grid' : 'recipes-grid');
+                grid.className = gridClass + ' cols-' + next;
+                if (grid.id === 'dishesGrid') grid.style.gridTemplateColumns = '';
+                var cells = next === 1 ? 1 : next === 2 ? 4 : 8;
+                layoutButton.innerHTML = layoutSvg(cells);
+                layoutButton.setAttribute('aria-label', 'Показать ' + next + (next === 1 ? ' плитку' : ' плитки') + ' в строке');
+                layoutButton.title = 'Показать ' + next + ' в строке';
+            }
+            return;
+        }
         if (openState && !openState.wrapper.contains(event.target) && !openState.menu.contains(event.target)) close();
     });
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(); });

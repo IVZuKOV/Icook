@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подробнее — Я готовлю — ты ешь!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/author-avatar.css?v=20261120145819">
+<link rel="stylesheet" href="assets/css/site-fonts.css?v=20261105152159">
+<link rel="stylesheet" href="assets/css/site-catalog.css?v=20261105152159">
+<link rel="stylesheet" href="assets/css/site-header.css?v=20261115141314">
+<link rel="stylesheet" href="assets/css/quantity-controls.css?v=20261126112359">
+<link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261126230609">
+<script src="assets/js/quantity-hold.js?v=20261126112634" defer></script>
+<script src="assets/js/site-header.js?v=20261105152159" defer></script>
+<style>
+:root{--neon:#1e40af;--neon-dark:#1e3a8a;--neon-glow:rgba(30,64,175,.12);--bg:#fff;--text-main:#1e293b;--text-muted:#64748b;--card-bg:#f8fafc;--header-bg:rgba(255,255,255,.95);--border-color:rgba(30,64,175,.12)}
+[data-theme=dark]{--neon:#fff;--neon-dark:#e2e8f0;--neon-glow:rgba(255,255,255,.15);--bg:#0f172a;--text-main:#f8fafc;--text-muted:#94a3b8;--card-bg:#1e293b;--header-bg:rgba(15,23,42,.95);--border-color:rgba(255,255,255,.15)}
+*{box-sizing:border-box}body{margin:0;padding-bottom:88px;background:var(--bg);color:var(--text-main);font:15px/1.6 'Rubik','Nunito',system-ui,sans-serif}a{color:inherit}
+.site-header{width:100%;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);background:var(--header-bg);border-bottom:1px solid var(--border-color);box-shadow:0 4px 30px rgba(30,64,175,.1)}
+.site-header .header-left{display:flex;align-items:center}
+.site-header .logo{display:flex;align-items:center;gap:12px;color:var(--neon-dark);font-size:clamp(16px,3.5vw,28px);font-weight:800;text-shadow:0 0 8px rgba(30,64,175,.4),0 0 20px rgba(30,64,175,.2);white-space:nowrap;text-decoration:none}
+.site-header .logo-icon{width:44px;height:44px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(30,64,175,1)) drop-shadow(0 0 20px rgba(30,64,175,.6));animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 20px rgba(30,64,175,.6))}50%{transform:scale(1.06);filter:drop-shadow(0 0 15px var(--neon)) drop-shadow(0 0 35px rgba(30,64,175,.8)) drop-shadow(0 0 50px rgba(59,130,246,.4))}}
+@keyframes logoPulseDark{0%,100%{transform:scale(1);filter:brightness(0) invert(1) drop-shadow(0 0 8px rgba(255,255,255,.5))}50%{transform:scale(1.06);filter:brightness(0) invert(1) drop-shadow(0 0 15px rgba(255,255,255,.7))}}
+.catalog-btn,.icon-btn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.95);border:2px solid var(--neon);border-radius:12px;cursor:pointer;transition:.3s;color:var(--neon-dark);box-shadow:0 0 6px rgba(30,64,175,.15);flex-shrink:0;position:relative}
+.catalog-btn svg{width:22px;height:22px}
+.icon-btn svg{width:20px;height:20px}
+.catalog-btn:hover,.icon-btn:hover{background:rgba(30,64,175,.15);border-color:var(--neon);transform:scale(1.05);box-shadow:0 0 15px rgba(30,64,175,.3)}
+.theme-btn .sun{display:none}[data-theme="dark"] .theme-btn .moon{display:none}[data-theme="dark"] .theme-btn .sun{display:block}
+.user-btn-wrap{position:relative;display:none;align-items:center;overflow:hidden;border-radius:12px;border:2px solid var(--border-color);background:var(--card-bg);height:44px;min-width:44px;max-width:44px;flex-shrink:0;text-decoration:none}
+.user-btn-letter{flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--neon-dark);background:linear-gradient(135deg,var(--neon-glow),transparent);border-radius:10px}
+.catalog-drawer h3{font-size:19px;font-weight:800;color:var(--neon-dark);margin:0 0 24px;padding-left:6px;display:flex;align-items:center;gap:8px}
+.catalog-drawer h3 svg{width:22px;height:22px}
+.catalog-link{display:flex;align-items:center;gap:12px;padding:14px 12px;margin-bottom:8px;border-radius:12px;font-weight:600;color:var(--text-main);text-decoration:none;transition:.25s}
+.catalog-link svg{width:20px;height:20px;stroke:currentColor;fill:none;flex-shrink:0}
+.catalog-link:hover{background:transparent;color:var(--neon-dark);transform:translateX(5px)}
+.catalog-divider{height:1px;background:linear-gradient(90deg,transparent,var(--neon-glow),transparent);margin:16px 0}
+.catalog-divider.thick{height:2px;background:linear-gradient(90deg,transparent,rgba(30,64,175,.4),transparent);margin:18px 0}
+.catalog-subheader{font-size:19px;font-weight:800;color:var(--neon-dark);margin:26px 0 16px;padding-left:6px;display:flex;align-items:center;gap:8px}
+.catalog-link.secondary{padding-left:18px}
+.catalog-link.secondary:hover{background:rgba(15,23,42,.06);transform:translateX(3px)}
+[data-theme="dark"] .catalog-btn,[data-theme="dark"] .icon-btn{background:var(--card-bg);color:var(--neon-dark);border-color:var(--border-color)}
+[data-theme="dark"] .catalog-btn:hover,[data-theme="dark"] .icon-btn:hover{border-color:var(--neon);background:var(--neon-glow)}
+[data-theme="dark"] .site-header{background:rgba(11,17,32,.98)}
+[data-theme="dark"] .logo{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.5),0 0 25px rgba(255,255,255,.25)}
+[data-theme="dark"] .logo-icon{animation:logoPulseDark 3s ease-in-out infinite}
+.bottom-bar{height:56px;min-height:56px;max-height:56px;position:fixed;bottom:0;left:0;right:0;z-index:100;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:8px;backdrop-filter:blur(16px);background:var(--header-bg);border-top:1px solid var(--border-color);box-shadow:0 -4px 30px rgba(30,64,175,.1)}
+.bottom-bar .header-right{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:4px}
+.bottom-bar .catalog-btn,.bottom-bar .icon-btn,.bottom-bar .user-btn-wrap{width:40px;height:40px;min-width:40px;background:transparent;border:0;border-radius:50%;box-shadow:none;color:var(--neon-dark);display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.bottom-bar .catalog-btn:hover,.bottom-bar .icon-btn:hover{background:var(--neon-glow);transform:scale(1.05)}
+.bottom-bar .user-btn-letter{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;font-weight:800}
+.bottom-bar svg{width:20px;height:20px}
+#cartBadge{position:absolute;top:-4px;right:-4px;z-index:2;width:16px;height:16px;border-radius:50%;background:#e60023;color:#fff;font-size:9px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+[data-theme="dark"] .site-header{background:rgba(11,17,32,.98)}
+.catalog-overlay{position:fixed;inset:0;z-index:998;background:rgba(15,23,42,.4);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+.catalog-overlay.active{opacity:1;pointer-events:auto}
+.catalog-drawer{position:fixed;top:0;left:0;z-index:999;width:min(320px,100vw);height:100vh;height:100dvh;padding:28px 20px;overflow-y:auto;background:var(--card-bg);transform:translateX(-100%);transition:transform .4s cubic-bezier(.25,.8,.25,1)}
+.catalog-drawer.active{transform:translateX(0)}
+.catalog-subheader{margin:22px 0 10px;color:var(--neon-dark)}
+.detail-page{width:min(100% - 32px,1000px);margin:28px auto 100px}.detail-card{position:relative;overflow:hidden;border:1px solid var(--border-color);border-radius:20px;background:var(--card-bg);box-shadow:0 8px 30px rgba(15,23,42,.08)}
+.detail-image{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:cover;background:var(--neon-glow)}
+.detail-body{padding:clamp(18px,4vw,36px)}.detail-kind{color:var(--text-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.detail-title{margin:4px 0 12px;color:var(--neon-dark);font-size:clamp(26px,5vw,42px);line-height:1.15}.detail-favorite-btn{position:absolute;top:10px;right:10px;z-index:5;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#e53935;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent;appearance:none;transition:transform .2s}.detail-favorite-btn svg{width:21px;height:21px;fill:none;stroke:#e53935;stroke-width:2;transition:fill .2s,stroke .2s}.detail-favorite-btn.active svg,.detail-favorite-btn:active svg{fill:#e53935}.detail-favorite-btn:hover{transform:scale(1.1)}.detail-author{display:flex;align-items:center;gap:8px;margin:0 0 18px;color:var(--neon-dark);font-weight:700}
+.detail-description{margin:16px 0 24px;color:var(--text-main);white-space:pre-wrap;overflow-wrap:anywhere}.detail-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--border-color)}.detail-section h2{margin:0 0 12px;color:var(--neon-dark);font-size:21px}.detail-list{margin:0;padding-left:22px}.detail-list li{margin:7px 0}.recipe-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin:16px 0;padding:14px;border:1px solid var(--border-color);border-radius:14px;background:var(--bg)}.recipe-step-number{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--neon-glow);color:var(--neon-dark);font-weight:800}.recipe-step-text{white-space:pre-wrap;overflow-wrap:anywhere}.recipe-step img{grid-column:2;width:min(100%,540px);max-height:420px;object-fit:cover;border-radius:10px}.detail-meta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;color:var(--text-muted)}.detail-meta span{padding:6px 10px;border:1px solid var(--border-color);border-radius:9px}.detail-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.detail-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 18px;border:1px solid var(--neon);border-radius:11px;background:var(--neon);color:#fff;font:700 14px 'Montserrat',sans-serif;text-decoration:none;cursor:pointer}.detail-button.secondary{background:transparent;color:var(--neon-dark);border-color:var(--border-color)}.detail-state{padding:45px 20px;text-align:center;color:var(--text-muted)}
+  .dish-detail-tabs{display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--border-color);margin-top:26px;scrollbar-width:thin}.dish-detail-tab{flex:0 0 auto;border:0;background:transparent;color:var(--text-muted);font:700 14px 'Rubik',sans-serif;padding:12px 16px;cursor:pointer;border-bottom:3px solid transparent}.dish-detail-tab.active{color:var(--neon-dark);border-color:var(--neon)}.dish-tab-panel{display:none;white-space:pre-wrap;padding:18px 4px}.dish-tab-panel.active{display:block}.dish-review{padding:14px;margin:10px 0;background:var(--bg);border:1px solid var(--border-color);border-radius:12px;white-space:pre-wrap}.dish-review-form{display:grid;gap:10px;margin-top:16px}.dish-review-form textarea,.dish-chat-box textarea{min-height:84px;padding:10px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg);color:var(--text-main);font:inherit}.dish-seller-card{display:grid;gap:8px;margin-top:22px;padding:20px;background:var(--bg);border:1px solid var(--border-color);border-radius:16px}.dish-seller-card h2{margin:0;color:var(--neon-dark)}.dish-mini-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px}.dish-mini-strip a{flex:0 0 150px;display:grid;gap:7px;text-decoration:none;font-size:13px;font-weight:600}.dish-mini-strip img{width:150px;height:100px;border-radius:10px;object-fit:cover}.dish-mini-strip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dish-chef-strip{padding:12px;scrollbar-width:thin}.dish-discount-badge{position:absolute;top:16px;left:16px;z-index:4;padding:6px 10px;border-radius:10px;background:#dc2626;color:#fff;font-size:14px;font-weight:800;box-shadow:0 2px 8px #0003}.dish-chat-box{position:fixed;right:16px;bottom:72px;z-index:9999;display:none;width:min(380px,calc(100vw - 32px));max-height:70vh;padding:14px;border:1px solid var(--border-color);border-radius:16px;background:var(--card-bg);box-shadow:0 10px 40px #0003}.dish-chat-box.active{display:grid;gap:10px}.dish-chat-box header,.dish-chat-box form{display:flex;align-items:center;justify-content:space-between;gap:8px}.dish-chat-box header button{border:0;background:transparent;font-size:24px;color:var(--text-main)}.dish-chat-messages{overflow:auto;min-height:80px;max-height:40vh}.dish-chat-messages p{padding:8px;background:var(--bg);border-radius:8px;white-space:pre-wrap}.dish-chat-box form{align-items:stretch;flex-direction:column}
+  .dish-detail-layout{display:grid;gap:20px}.dish-separated-card{padding:clamp(18px,4vw,28px);border:1px solid var(--border-color);border-radius:20px;background:var(--card-bg);box-shadow:0 8px 30px rgba(15,23,42,.08)}.dish-separated-card.dish-seller-card{margin:0}.dish-separated-card.detail-section{margin:0;padding-top:clamp(18px,4vw,28px);border-top:1px solid var(--border-color)}.dish-separated-card h2{margin-top:0}.dish-mini-strip a{display:block;position:relative;overflow:hidden;border-radius:10px}.dish-mini-strip img{display:block}.dish-mini-discount{position:absolute;left:6px;right:auto;bottom:6px;z-index:2;padding:3px 7px;border-radius:7px;background:#e84393;color:#dc2626;font-size:12px;font-weight:900;line-height:1.3;box-shadow:0 2px 8px #0003}.detail-meta .detail-price-group{display:inline-flex;align-items:baseline;gap:9px;padding:0;border:0}.price-original{color:#dc2626!important;text-decoration-line:line-through;text-decoration-color:#dc2626;text-decoration-thickness:3px;font-size:.86em;font-weight:800;text-shadow:none!important}.price-discounted{color:#e84393!important;font-weight:900;text-shadow:none!important}.dish-rating-select{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:2px solid var(--border-color);border-radius:10px;background:var(--bg);color:var(--text-main);font:inherit;text-align:left;cursor:pointer;transition:.2s}.dish-rating-select:hover,.dish-rating-select:focus-visible{border-color:var(--neon);outline:none;box-shadow:0 0 0 3px var(--neon-glow)}.dish-rating-stars{color:#f59e0b;white-space:nowrap;letter-spacing:1px}.dish-rating-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.65);backdrop-filter:blur(6px)}.dish-rating-overlay.active{display:flex}.dish-rating-modal{width:min(100%,400px);padding:24px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:20px;box-shadow:0 20px 60px var(--neon-glow)}.dish-rating-modal h3{margin:0 0 16px;text-align:center;color:var(--neon-dark)}.dish-rating-options{display:grid;gap:8px}.dish-rating-option{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:2px solid var(--border-color);border-radius:10px;background:var(--bg);color:var(--text-main);text-align:left;cursor:pointer;transition:.2s;font:inherit}.dish-rating-option:hover,.dish-rating-option:focus-visible{border-color:var(--neon);background:var(--neon-glow);outline:none}
+  .dish-mini-discount{color:#fff;text-shadow:0 0 3px #fff,0 0 7px rgba(255,255,255,.75);box-shadow:0 2px 8px #0003,0 0 6px rgba(255,255,255,.35)}
+  .dish-discount-badge{background:#e84393;color:#fff;text-shadow:0 0 3px #fff,0 0 7px rgba(255,255,255,.75);box-shadow:0 2px 8px #0003,0 0 6px rgba(255,255,255,.35)}
+  .detail-meta .price-original{color:#1e40af!important}
+  [data-theme="dark"] .detail-meta .price-original{color:#fff!important}
+  .similar-dishes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:min(100%,calc(100vw - 80px));margin:0 auto}
+  .similar-dishes-grid .card{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--border-color);border-radius:18px;background:var(--card-bg);box-shadow:0 6px 20px rgba(0,0,0,.08);user-select:none;-webkit-user-select:none}
+  .similar-dishes-grid .fav-btn{position:absolute;top:10px;right:10px;z-index:5;display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#e53935;cursor:pointer;box-shadow:none}
+  .similar-dishes-grid .fav-btn svg{display:block;width:21px;height:21px;max-width:21px;max-height:21px;flex:none;stroke:#e53935;fill:none;stroke-width:2}
+  .similar-dishes-grid .fav-btn.active svg{fill:#e53935}
+  .similar-dishes-grid .dish-card-photo{position:relative;overflow:hidden;width:100%;height:auto;aspect-ratio:4/3;flex:none}
+  .similar-dishes-grid .dish-card-photo>img{display:block;width:100%;height:100%;object-fit:cover}
+  .similar-dishes-grid .dish-discount-tile-badge{position:absolute;left:8px;bottom:8px;z-index:3;padding:4px 8px;border-radius:8px;background:#e84393;color:#fff;font-size:14px;font-weight:900;line-height:1.2;text-shadow:0 0 3px #fff,0 0 7px rgba(255,255,255,.75);box-shadow:0 2px 8px #0003,0 0 6px rgba(255,255,255,.35)}
+  .similar-dishes-grid .card-content{display:flex;flex:1;flex-direction:column;min-width:0;padding:12px;background:var(--card-bg)}
+  .similar-dishes-grid .card-content>.dish{display:block;margin:0 0 6px;color:var(--text-main);font-size:clamp(13px,1.2vw,18px);font-weight:700;line-height:1.3}
+  .similar-dishes-grid .card-content>.chef{display:flex;align-items:center;gap:5px;margin:0 0 8px;color:var(--neon-dark);font-size:clamp(11px,.9vw,14px);font-weight:600}
+  .similar-dishes-grid .card-content>.desc{margin:0 0 14px;color:var(--text-muted);font-size:clamp(10px,.8vw,13px);line-height:1.4}
+  .similar-dishes-grid .card-content>.card-purchase-area>.price{margin:0;color:var(--neon-dark);font-size:clamp(14px,1.3vw,20px);font-weight:800}
+  .similar-dishes-grid .price-discount-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px}
+  .similar-dishes-grid .price-original{color:#1e40af!important;text-decoration:line-through;text-decoration-color:#dc2626;text-decoration-thickness:3px}
+  [data-theme="dark"] .similar-dishes-grid .price-original{color:#fff!important}
+  .similar-dishes-grid .card-purchase-area{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:auto}
+  .similar-dishes-grid .similar-dish-cart-control>.btn,.similar-dishes-grid .similar-dish-cart-control>.qty-control{width:100%;margin:0}
+  .similar-dishes-grid .card-purchase-area>.similar-dish-cart-control>.btn{width:100%;margin-top:auto;padding:clamp(8px,.8vw,14px) clamp(12px,1vw,20px);border:0;border-radius:12px;background:var(--neon);color:var(--bg);font:700 clamp(11px,.9vw,15px) 'Rubik',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  .similar-dishes-grid .card-purchase-area>.similar-dish-cart-control>.btn:active{transform:translateY(1px);filter:brightness(.9);box-shadow:inset 0 2px 4px rgba(15,23,42,.2)}
+  .dish-seller-stats{margin:0;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;font-size:14px}
+  .similar-dishes-section{margin-top:24px;padding:0;border:0;background:transparent;box-shadow:none}
+  .similar-dishes-section h2{margin:0 0 16px;padding:0;border:0;color:var(--neon-dark);font-size:21px}
+  .similar-dishes-grid .similar-dish-cart-control .qty-control{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;padding:4px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg);user-select:none;-webkit-user-select:none}
+  .similar-dishes-grid .similar-dish-cart-control .qty-control>.qty-btn{flex:1 1 0;width:auto;min-width:0;height:32px;min-height:32px;padding:0;font-size:16px;line-height:1;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .similar-dishes-grid .similar-dish-cart-control .qty-control>.qty-btn:hover,
+  .similar-dishes-grid .similar-dish-cart-control .qty-control>.qty-btn:focus,
+  .similar-dishes-grid .similar-dish-cart-control .qty-control>.qty-btn:focus-visible{transform:none;background:var(--card-bg);color:var(--neon-dark);box-shadow:none;outline:none}
+  .similar-dishes-grid .similar-dish-cart-control .qty-control>.qty-btn:active{transform:translateY(1px);background:var(--card-bg);color:var(--neon-dark);box-shadow:inset 0 1px 2px rgba(15,23,42,.18)}
+  .similar-dishes-grid .similar-dish-cart-control .qty-control>.qty-val{flex:0 0 20px;width:20px;min-width:20px;text-align:center;font-size:16px;font-weight:700;color:var(--text-main);user-select:none;-webkit-user-select:none}
+  @media(max-width:768px){.similar-dishes-grid{width:calc(100vw - 32px);gap:10px}.similar-dishes-grid .card-content{padding:8px}.similar-dishes-grid .card-content>.btn{padding:8px 10px;font-size:12px}}
+  .cart-add-btn{box-shadow:none!important;text-shadow:none!important}
+[data-theme="dark"] .cart-add-btn{background:#1e293b!important;border-color:#64748b!important;color:#f8fafc!important;box-shadow:none!important}
+.dish-chat-box .detail-button,
+.dish-review-form .detail-button{background:transparent!important;color:var(--neon-dark)!important;border-color:var(--border-color)!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
+.dish-chat-box .detail-button:hover,
+.dish-chat-box .detail-button:focus,
+.dish-chat-box .detail-button:focus-visible,
+.dish-chat-box .detail-button:active,
+.dish-review-form .detail-button:hover,
+.dish-review-form .detail-button:focus,
+.dish-review-form .detail-button:focus-visible,
+.dish-review-form .detail-button:active{background:transparent!important;color:var(--neon-dark)!important;border-color:var(--border-color)!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
+.dish-review-form .detail-button{transition:transform .12s ease}
+.dish-review-form .detail-button:active{transform:translateY(2px)!important}
+[data-theme="dark"] .dish-chat-box textarea:focus,
+[data-theme="dark"] .dish-review-form textarea:focus,
+[data-theme="dark"] .dish-chat-box textarea:invalid,
+[data-theme="dark"] .dish-review-form textarea:invalid{border-color:var(--border-color)!important;box-shadow:none!important;outline:none!important}
+.dish-seller-header{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:4px}
+.dish-seller-header h2{grid-column:1;grid-row:1}
+.dish-seller-header strong{grid-column:1;grid-row:2}
+.dish-seller-avatar{grid-column:2;grid-row:1/3;width:56px!important;height:56px!important;justify-self:end}
+.detail-qty-control{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border-color);border-radius:12px;padding:4px;width:100%;max-width:100%;box-sizing:border-box;justify-content:space-between}.detail-actions>.detail-qty-control{flex:0 0 100%;}.detail-qty-control>.qty-btn{flex:1 1 0;min-width:0;}
+.detail-qty-control .qty-val{font-weight:700;font-size:16px;min-width:24px;text-align:center;color:var(--text-main)}
+.detail-qty-control .qty-btn{background:var(--card-bg)}
+.back-to-top{position:fixed;bottom:70px;right:16px;z-index:102;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--neon);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s,box-shadow .3s;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--neon),0 0 14px var(--neon-glow)}
+.back-to-top.visible{opacity:1;pointer-events:auto}.back-to-top:hover{transform:scale(1.05);box-shadow:0 0 0 2px var(--neon),0 0 22px var(--neon-glow)}.back-to-top svg{width:20px;height:20px;stroke:var(--neon);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){.site-header{padding:12px 16px;flex-direction:column;gap:8px}.site-header .header-left{width:100%;justify-content:center;flex-wrap:wrap;gap:8px}.site-header .logo{font-size:18px;gap:10px;width:100%;justify-content:center}.site-header .logo-icon{width:36px;height:36px}.bottom-bar .header-right{width:100%;justify-content:center;align-items:center;gap:4px}.bottom-bar .icon-btn{width:40px;height:40px}}
+@media(max-width:600px){.detail-page{margin-top:16px}.detail-card{border-radius:14px}.detail-image{aspect-ratio:4/3}.recipe-step{gap:8px;padding:10px}.detail-section h2{font-size:18px}}
+.review-error-overlay{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.review-error-overlay.active{display:flex}
+.review-error-dialog{width:min(100%,420px);padding:26px 24px 22px;border:1px solid var(--border-color);border-radius:22px;background:var(--card-bg);color:var(--text-main);text-align:center;box-shadow:0 24px 70px rgba(15,23,42,.28),0 0 24px var(--neon-glow);animation:reviewErrorIn .2s ease-out}
+.review-error-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 14px;border:1px solid var(--border-color);border-radius:50%;background:var(--neon-glow);color:var(--neon-dark);font-size:26px;font-weight:800}
+.review-error-dialog h3{margin:0 0 9px;color:var(--neon-dark);font-size:20px;font-weight:800;line-height:1.25}
+.review-error-dialog p{margin:0 0 20px;color:var(--text-muted);font-size:14px;line-height:1.55}
+.review-error-close{min-width:132px;min-height:42px;padding:9px 18px;border:1px solid var(--neon);border-radius:11px;background:var(--neon);color:var(--bg);font:700 14px 'Rubik',sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.review-error-close:hover{box-shadow:0 0 14px var(--neon-glow)}
+.review-error-close:active{transform:translateY(1px)}
+@keyframes reviewErrorIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.dish-detail-tabs{scroll-behavior:smooth;scroll-padding-inline:8px}
+.dish-detail-tab,.dish-detail-tab:active,.dish-detail-tab:focus,.dish-detail-tab:focus-visible{background:transparent!important;box-shadow:none!important;outline:none!important;-webkit-tap-highlight-color:transparent}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('site-theme')==='dark'?'dark':'light'}catch(e){}</script>
+</head>
+<body>
+<div class="catalog-overlay" id="catalogOverlay" onclick="toggleCatalog()"></div>
+<div class="catalog-drawer" id="catalogDrawer">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Каталог сайта</h3>
+    <a href="restaurants.html" class="catalog-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>Рестораны/бары/кафе</a>
+    <a href="menu.html" class="catalog-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Меню</a>
+    <a href="recipes.html" class="catalog-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>Рецепты</a>
+    <a href="#" class="catalog-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>Повара</a>
+    <a href="reviews.html" class="catalog-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L2 9.27l6.91-1.01L12 2z"/></svg>Отзывы</a>
+    <a href="about.html" class="catalog-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/></svg>О нас</a>
+    <div class="catalog-divider thick"></div>
+    <a href="#" class="catalog-link" onclick="openAuth();toggleCatalog();return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Войти / Регистрация</a>
+    <a href="cart.html" class="catalog-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Корзина</a>
+    <div class="catalog-divider thick"></div>
+    <h3 class="catalog-subheader">Совместные проекты</h3>
+    <a href="#" class="catalog-link secondary">Еду ем</a>
+    <a href="cheap-honest.html" class="catalog-link secondary">Дёшево! Честно!</a>
+</div>
+<header class="site-header">
+    <div class="header-left">
+        <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#1e40af"/><stop offset="50%" style="stop-color:#1e40af"/><stop offset="100%" style="stop-color:#1e3a8a"/></linearGradient><filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M10 44 C10 26 20 12 32 12 C44 12 54 26 54 44" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round"/><path d="M24 12 V6 A8 8 0 0 1 40 6 V12" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="4" r="3" fill="url(#logoGrad)" filter="url(#neonGlow)"/><ellipse cx="32" cy="48" rx="22" ry="4" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" opacity="0.7"/><path d="M16 36 Q20 26 28 22" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" opacity="0.4" stroke-linecap="round"/></svg>
+            Я готовлю — ты ешь!
+        </div>
+    </div>
+</header>
+<nav class="bottom-bar" aria-label="Основная навигация"><div class="header-right">
+    <button class="catalog-btn" onclick="toggleCatalog()" aria-label="Открыть каталог"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a href="index.html" class="icon-btn" aria-label="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+    <button class="icon-btn" id="authBtnIcon" onclick="openAuth()" aria-label="Войти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+    <a href="profile.html" id="userNameBtn" class="user-btn-wrap" style="display:none" aria-label="Профиль"><span class="user-btn-letter" id="userLetter"></span></a>
+    <a href="cart.html" class="icon-btn" aria-label="Корзина"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span id="cartBadge" style="display:none"></span></a>
+    <button class="icon-btn theme-btn" onclick="toggleTheme()" aria-label="Сменить тему"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></button>
+</div></nav>
+<button class="back-to-top" id="backToTop" aria-label="Наверх" title="Наверх"><svg viewBox="0 0 24 24"><g transform="rotate(90 12 12)"><polyline points="12 19 5 12 12 5"/><polyline points="5 12 19 12"/></g></svg></button>
+<main class="detail-page"><div id="favoriteDetail" class="detail-card"><div class="detail-state">Загружаем…</div></div></main>
+<script src="assets/js/author-avatar.js?v=20261119161218"></script>
+<script src="assets/js/favorites-store.js?v=20261101115409"></script>
+<script src="assets/js/default-place-image.js?v=20261122081936"></script>
+<script>
+(function(){
+    const params=new URLSearchParams(location.search);
+    const type=params.get('type');
+    const id=params.get('id')||'';
+    const container=document.getElementById('favoriteDetail');
+    const validTypes=['dish','recipe','place'];
+    const fallbackImages={dish:'/assets/images/default-dishes/noodles.jpg',recipe:'/assets/images/default-dishes/noodles.jpg'};
+    function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
+    function revealDishTab(tabs,button){
+        const tabsRect=tabs.getBoundingClientRect(),buttonRect=button.getBoundingClientRect();
+        let delta=0;
+        if(buttonRect.left<tabsRect.left)delta=buttonRect.left-tabsRect.left;
+        else if(buttonRect.right>tabsRect.right)delta=buttonRect.right-tabsRect.right;
+        if(delta)tabs.scrollBy({left:delta,behavior:'smooth'});
+    }
+    function showReviewError(message){
+        let overlay=document.getElementById('reviewErrorOverlay');
+        if(!overlay){
+            overlay=node('div','review-error-overlay');overlay.id='reviewErrorOverlay';
+            overlay.innerHTML='<section class="review-error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="reviewErrorTitle" aria-describedby="reviewErrorMessage"><div class="review-error-icon" aria-hidden="true">!</div><h3 id="reviewErrorTitle"></h3><p id="reviewErrorMessage"></p><button class="review-error-close" type="button">Понятно</button></section>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('.review-error-close').addEventListener('click',function(){overlay.classList.remove('active')});
+            overlay.addEventListener('click',function(event){if(event.target===overlay)overlay.classList.remove('active')});
+            document.addEventListener('keydown',function(event){if(event.key==='Escape'&&overlay.classList.contains('active'))overlay.classList.remove('active')});
+        }
+        const buyerOnly=/только покупател/i.test(message);
+        overlay.querySelector('#reviewErrorTitle').textContent=buyerOnly?'Отзыв доступен покупателям':'Не удалось отправить отзыв';
+        overlay.querySelector('#reviewErrorMessage').textContent=buyerOnly?'Оставить отзыв можно после получения блюда.':message;
+        overlay.classList.add('active');
+        overlay.querySelector('.review-error-close').focus();
+    }
+    function section(title){const wrap=node('section','detail-section');wrap.appendChild(node('h2','',title));return wrap;}
+    function safeExternalUrl(value){try{const url=new URL(value,location.origin);return ['http:','https:','mailto:','tel:'].includes(url.protocol)?url.href:''}catch(e){return ''}}
+    function parseArray(value){if(Array.isArray(value))return value;if(typeof value==='string'){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch(e){return []}}return []}
+    function imageUrl(path,fallback){return typeof path==='string'&&path.trim()?path:fallback}
+    function makeMiniDishTile(dish){
+        const link=document.createElement('a');
+        if(dish.remaining_count!==null&&dish.remaining_count!==undefined)link.dataset.stockCount=String(dish.remaining_count);
+        link.href='favorite-detail.html?type=dish&id='+encodeURIComponent(dish.id);
+        link.setAttribute('aria-label',dish.title+(Number(dish.discount_percent)>0?' — скидка '+Number(dish.discount_percent)+'%':''));
+        const image=node('img');image.src=dish.image||fallbackImages.dish;image.alt=dish.title||'Блюдо';link.appendChild(image);
+        const discount=Number(dish.discount_percent)||0;
+        if(discount>0){const badge=node('span','dish-mini-discount','−'+discount+'%');link.appendChild(badge)}
+        return link;
+    }
+    function formatCount(value){value=Number(value)||0;return value>=1000?(value/1000).toFixed(value>=10000?0:1).replace('.',',')+'К':String(value)}
+    function sellerTenure(date){if(!date)return 'на сайте';var createdAt=new Date(date).getTime();if(!Number.isFinite(createdAt))return 'на сайте';var days=Math.max(0,Math.floor((Date.now()-createdAt)/86400000));if(days<30)return Math.max(1,days)+' д.';var months=Math.max(1,Math.floor(days/30.4375));return months<12?months+' мес.':Math.floor(months/12)+' г.'+(months%12?' '+months%12+' мес.':'')}
+    async function openDishChat(dishId,sellerName){
+        if(!localStorage.getItem('user')){if(typeof window.openAuth==='function')window.openAuth();return}
+        let box=document.getElementById('dishChatBox');
+        if(!box){box=node('section','dish-chat-box');box.id='dishChatBox';box.innerHTML='<header><strong></strong><button type="button" aria-label="Закрыть">×</button></header><div class="dish-chat-messages"></div><form><textarea maxlength="2000" required placeholder="Ваше сообщение"></textarea><button class="detail-button">Отправить</button></form>';document.body.appendChild(box);box.querySelector('header button').onclick=function(){box.classList.remove('active')};}
+        box.querySelector('header strong').textContent='Чат с '+sellerName;box.classList.add('active');
+        const opened=await fetch('/api/dish_chat.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'open',dish_id:dishId})}).then(r=>r.json());
+        if(!opened.success){alert(opened.error||'Чат недоступен');return}
+        async function refresh(){const data=await fetch('/api/dish_chat.php?conversation_id='+opened.conversation_id).then(r=>r.json());if(!data.success)return;const messages=box.querySelector('.dish-chat-messages');messages.replaceChildren();data.messages.forEach(function(m){messages.appendChild(node('p','',m.sender_name+': '+m.message_text))});messages.scrollTop=messages.scrollHeight}
+        await refresh();
+        box.querySelector('form').onsubmit=async function(event){event.preventDefault();const area=this.querySelector('textarea');const result=await fetch('/api/dish_chat.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'send',conversation_id:opened.conversation_id,message:area.value})}).then(r=>r.json());if(result.success){area.value='';refresh()}else alert(result.error||'Не удалось отправить сообщение')};
+    }
+    function readCart(){try{return JSON.parse(localStorage.getItem('cart')||'[]')}catch(e){return []}}
+    function discountedDishPrice(item){return Math.round(Number(item.price)*(1-(Number(item.discount_percent)||0)/100)*100)/100}
+    function formatDishMoney(value){return Number(value).toLocaleString('ru-RU',{maximumFractionDigits:2})}
+    function renderSimilarDishPurchase(dish,area){
+        const cart=readCart();
+        const row=cart.find(function(entry){return String(entry.id)===String(dish.id)});
+        function render(){
+            area.replaceChildren();
+            const current=readCart().find(function(entry){return String(entry.id)===String(dish.id)});
+            if(!current||Number(current.qty)<1){
+                const button=node('button','btn','В корзину');button.type='button';
+                button.addEventListener('click',function(){
+                    const items=readCart(),existing=items.find(function(entry){return String(entry.id)===String(dish.id)});
+                    if(existing)existing.qty=(Number(existing.qty)||1)+1;
+                    else items.push({id:Number(dish.id),name:dish.title||'',chef:dish.seller_name||'Повар',price:discountedDishPrice(dish),img:dish.image||'',qty:1});
+                    writeCart(items);render();showCartToast(dish.title||'Блюдо');
+                });
+                area.appendChild(button);return;
+            }
+            const control=node('div','qty-control'),minus=node('button','qty-btn','−'),value=node('span','qty-val',String(current.qty)),plus=node('button','qty-btn','+');
+            minus.type=plus.type='button';
+            function change(delta){
+                const items=readCart(),entry=items.find(function(item){return String(item.id)===String(dish.id)});
+                if(!entry)return;
+                entry.qty=(Number(entry.qty)||1)+delta;
+                if(entry.qty<1){
+                    writeCart(items.filter(function(item){return String(item.id)!==String(dish.id)}));
+                    render();
+                }else{
+                    writeCart(items);
+                    value.textContent=String(entry.qty);
+                }
+            }
+            minus.addEventListener('click',function(){change(-1)});plus.addEventListener('click',function(){change(1)});
+            control.append(minus,value,plus);area.appendChild(control);
+        }
+        if(row&&Number(row.qty)>0)render();
+        else render();
+    }
+    function makeSimilarDishCard(dish){
+        const card=node('article','card content-detail-card');
+        card.dataset.detailType='dish';card.dataset.detailId=String(dish.id);
+        if(dish.remaining_count!==null&&dish.remaining_count!==undefined)card.dataset.stockCount=String(dish.remaining_count);
+        const detailUrl='favorite-detail.html?type=dish&id='+encodeURIComponent(dish.id);
+        card.style.cursor='pointer';
+        card.addEventListener('click',function(event){
+            if(event.target.closest('a,button'))return;
+            window.location.href=detailUrl;
+        });
+        const image=node('img');image.src=dish.image||fallbackImages.dish;image.alt=dish.title||'Блюдо';image.loading='lazy';
+        const discount=Math.max(0,Math.min(90,Number(dish.discount_percent)||0));
+        const photo=node('div','dish-card-photo');photo.appendChild(image);
+        if(discount>0)photo.appendChild(node('span','dish-discount-tile-badge','−'+discount+'%'));
+        const favorite=node('button','fav-btn');favorite.type='button';favorite.dataset.id=String(dish.id);favorite.setAttribute('aria-label','Добавить в избранное');
+        favorite.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+        if(window.isContentFavorite&&window.isContentFavorite('dish',dish.id))favorite.classList.add('active');
+        favorite.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();if(window.toggleContentFavorite)favorite.classList.toggle('active',window.toggleContentFavorite('dish',dish.id,dish));});
+        const body=node('div','card-content');
+        const titleLink=node('a','dish',dish.title||'Блюдо');titleLink.href=detailUrl;titleLink.style.cssText='color:inherit;text-decoration:none';
+        body.appendChild(titleLink);
+        const chef=node('div','chef');chef.appendChild(window.IcookAuthorAvatar.create(dish.seller_name||'Повар',dish.seller_avatar,dish.seller_avatar_version,dish.seller_avatar_crop));chef.appendChild(node('span','',dish.seller_name||'Повар'));body.appendChild(chef);
+        const description=node('div','desc',String(dish.description||'').slice(0,80));body.appendChild(description);
+        const weightValue=dish.weight==null?'':String(dish.weight).trim();
+        const weight=weightValue?' · '+(/[a-zа-я]/i.test(weightValue)?weightValue:weightValue+' г'):'';
+        const price=node('div','price card-purchase-info'+(discount?' price-discount-row':''));
+        if(discount)price.append(node('span','price-original',formatDishMoney(dish.price)+' ₽'),node('span','price-discounted',formatDishMoney(discountedDishPrice(dish))+' ₽'),document.createTextNode(weight));
+        else price.textContent=formatDishMoney(dish.price)+' ₽'+weight;
+        const area=node('div','card-purchase-area'),cartControl=node('div','similar-dish-cart-control');area.append(price,cartControl);renderSimilarDishPurchase(dish,cartControl);body.appendChild(area);
+        card.append(favorite,photo,body);
+        return card;
+    }
+    function writeCart(cart){localStorage.setItem('cart',JSON.stringify(cart));if(typeof window.updateCartBadge==='function')window.updateCartBadge()}
+    function showCartToast(name){if(typeof window.showToast==='function')window.showToast(name+' добавлен в корзину')}
+    function makeCartButton(item){
+        const button=node('button','detail-button cart-add-btn','В корзину');
+        button.type='button';
+        button.addEventListener('click',function(){
+            const cart=readCart();
+            const existing=cart.find(function(row){return String(row.id)===String(item.id)});
+            if(existing)existing.qty=(Number(existing.qty)||1)+1;
+            else cart.push({id:Number(item.id),name:item.title||'',chef:item.seller_name||'Повар',price:discountedDishPrice(item),img:item.image||'',qty:1});
+            writeCart(cart);
+            showCartToast(item.title||'Блюдо');
+            button.replaceWith(renderCartQuantity(item));
+        });
+        return button;
+    }
+    function renderCartQuantity(item){
+        const old=document.getElementById('detailCartControl');
+        if(old)old.remove();
+        const cart=readCart();
+        const inCart=cart.find(function(row){return String(row.id)===String(item.id)});
+        if(!inCart||Number(inCart.qty)<1)return;
+        const control=node('div','qty-control detail-qty-control');
+        control.id='detailCartControl';
+        const minus=node('button','qty-btn','−');
+        minus.type='button';minus.setAttribute('aria-label','Уменьшить количество');
+        const value=node('span','qty-val',String(inCart.qty));
+        const plus=node('button','qty-btn','+');
+        plus.type='button';plus.setAttribute('aria-label','Увеличить количество');
+        minus.addEventListener('click',function(){
+            const rows=readCart();
+            const row=rows.find(function(entry){return String(entry.id)===String(item.id)});
+            if(!row)return;
+            row.qty=(Number(row.qty)||1)-1;
+            if(row.qty<=0){
+                writeCart(rows.filter(function(entry){return String(entry.id)!==String(item.id)}));
+                control.replaceWith(makeCartButton(item));
+            }else{
+                writeCart(rows);value.textContent=String(row.qty);
+            }
+        });
+        plus.addEventListener('click',function(){
+            const rows=readCart();
+            const row=rows.find(function(entry){return String(entry.id)===String(item.id)});
+            if(!row)return;
+            row.qty=(Number(row.qty)||1)+1;writeCart(rows);value.textContent=String(row.qty);
+            showCartToast(item.title||'Блюдо');
+        });
+        control.append(minus,value,plus);
+        return control;
+    }
+    function addHeader(item,label){
+        const body=node('div','detail-body');
+        body.appendChild(node('div','detail-kind',label));
+        body.appendChild(node('h1','detail-title',item.title||item.name||'Подробнее'));
+        return body;
+    }
+    function createFavoriteButton(item){
+        const favorite=node('button','detail-favorite-btn');
+        favorite.type='button';
+        favorite.setAttribute('aria-label','Добавить в избранное');
+        favorite.setAttribute('aria-pressed','false');
+        favorite.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+        function syncFavoriteState(active){
+            favorite.classList.toggle('active',active);
+            favorite.setAttribute('aria-pressed',active?'true':'false');
+            favorite.setAttribute('aria-label',active?'Удалить из избранного':'Добавить в избранное');
+            favorite.title=active?'Удалить из избранного':'Добавить в избранное';
+        }
+        syncFavoriteState(window.isContentFavorite(type,id));
+        favorite.addEventListener('click',function(){
+            syncFavoriteState(window.toggleContentFavorite(type,id,item));
+        });
+        document.addEventListener('favoritecontentchange',function(event){
+            if(event.detail&&event.detail.type===type&&String(event.detail.id)===id){
+                syncFavoriteState(event.detail.added);
+            }
+        });
+        return favorite;
+    }
+    function renderDish(item,detailData){
+        const body=addHeader(item,'Блюдо');
+        const author=node('div','detail-author');
+        author.appendChild(window.IcookAuthorAvatar.create(item.seller_name||'Повар',item.seller_avatar,item.seller_avatar_version,item.seller_avatar_crop));
+        author.appendChild(node('span','',item.seller_name||'Повар'));
+        body.appendChild(author);
+        const meta=node('div','detail-meta');
+        if(item.category_name)meta.appendChild(node('span','',item.category_name));
+        if(item.weight)meta.appendChild(node('span','',String(item.weight)));
+        if(Number(item.discount_percent)>0)meta.appendChild(node('span','',item.discount_percent+'% скидка'));
+        if(Number(item.price)>0){
+            const discount=Number(item.discount_percent)||0;
+            const priceGroup=node('div','detail-price-group');
+            if(discount>0)priceGroup.appendChild(node('span','price-original',formatDishMoney(item.price)+' ₽'));
+            priceGroup.appendChild(node('span',discount>0?'price-discounted':'',formatDishMoney(discountedDishPrice(item))+' ₽'));
+            meta.appendChild(priceGroup);
+        }
+        body.appendChild(meta);
+        body.appendChild(node('div','detail-description',item.description||'Подробное описание блюда пока не добавлено.'));
+        const actions=node('div','detail-actions');
+        if(Number(item.price)>0){if(Number(item.remaining_count)===0){const sold=node('button','detail-button','Закончилось на сегодня');sold.type='button';sold.disabled=true;actions.appendChild(sold)}else{const cart=readCart();const existing=cart.find(function(row){return String(row.id)===String(item.id)});actions.appendChild(existing&&Number(existing.qty)>0?renderCartQuantity(item):makeCartButton(item))}}
+        if(actions.childElementCount)body.appendChild(actions);
+        const tabs=node('nav','dish-detail-tabs');
+        const panels=node('div','dish-detail-panels');
+        const tabData=[
+            ['description','Описание',item.description||'Описание пока не добавлено.'],
+            ['specs','Характеристики',(item.weight?'Вес: '+item.weight+'\n':'')+'Состав: '+(item.ingredients||[]).map(function(i){return i.name+' — '+i.amount_grams+' г'}).join(', ')+'\nЭнергетическая ценность: '+(item.nutrition?item.nutrition.energy_kj_per_100g+' кДж на 100 г':'не указана')]
+        ];
+        const reviewsPanel=node('section','dish-tab-panel');
+        (detailData.reviews||[]).forEach(function(review){reviewsPanel.appendChild(node('article','dish-review',review.buyer_name+' · '+'★'.repeat(Number(review.rating))+'\n'+review.review_text))});
+        if(!reviewsPanel.childElementCount)reviewsPanel.appendChild(node('p','', 'Пока нет отзывов от покупателей.'));
+        const reviewForm=node('form','dish-review-form');
+        reviewForm.innerHTML='<label class="dish-review-label">Ваша оценка<input type="hidden" name="rating" value="5"><button class="dish-rating-select" type="button" aria-haspopup="dialog" aria-controls="dishRatingModal"><span class="dish-rating-selected"><span class="dish-rating-stars">★★★★★</span> — Отлично</span><span aria-hidden="true">⌄</span></button></label><div class="dish-rating-overlay" id="dishRatingModal" role="presentation"><section class="dish-rating-modal" role="dialog" aria-modal="true" aria-label="Выберите оценку"><h3>Выберите оценку</h3><div class="dish-rating-options"><button class="dish-rating-option" type="button" data-rating="5"><span class="dish-rating-stars">★★★★★</span><span>Отлично</span></button><button class="dish-rating-option" type="button" data-rating="4"><span class="dish-rating-stars">★★★★☆</span><span>Хорошо</span></button><button class="dish-rating-option" type="button" data-rating="3"><span class="dish-rating-stars">★★★☆☆</span><span>Нормально</span></button><button class="dish-rating-option" type="button" data-rating="2"><span class="dish-rating-stars">★★☆☆☆</span><span>Плохо</span></button><button class="dish-rating-option" type="button" data-rating="1"><span class="dish-rating-stars">★☆☆☆☆</span><span>Очень плохо</span></button></div></section></div><textarea name="review_text" minlength="10" maxlength="2000" required placeholder="Расскажите о блюде (10–2000 символов)"></textarea><button class="detail-button" type="submit">Оставить отзыв</button><small>Отзыв доступен покупателям после получения заказа.</small>';
+        const ratingOverlay=reviewForm.querySelector('.dish-rating-overlay');
+        const ratingButton=reviewForm.querySelector('.dish-rating-select');
+        ratingButton.addEventListener('click',function(){ratingOverlay.classList.add('active');ratingOverlay.querySelector('.dish-rating-option').focus()});
+        ratingOverlay.addEventListener('click',function(event){if(event.target===ratingOverlay)ratingOverlay.classList.remove('active')});
+        ratingOverlay.querySelectorAll('.dish-rating-option').forEach(function(option){option.addEventListener('click',function(){reviewForm.elements.rating.value=option.dataset.rating;const stars=option.querySelector('.dish-rating-stars').textContent;const label=option.lastElementChild.textContent;reviewForm.querySelector('.dish-rating-selected').innerHTML='<span class="dish-rating-stars">'+stars+'</span> — '+label;ratingOverlay.classList.remove('active');ratingButton.focus()})});
+         reviewForm.addEventListener('submit',async function(event){event.preventDefault();try{const response=await fetch('/api/dish_reviews.php?dish_id='+encodeURIComponent(item.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:reviewForm.elements.rating.value,review_text:reviewForm.elements.review_text.value})});const result=await response.json();if(!result.success)throw new Error(result.error||'Не удалось отправить отзыв');reviewForm.reset();reviewForm.appendChild(node('p','','Спасибо! Отзыв опубликован.'));}catch(error){showReviewError(error.message||'Не удалось отправить отзыв')}});
+        reviewsPanel.appendChild(reviewForm);
+        tabData.forEach(function(tab,index){
+            const button=node('button','dish-detail-tab'+(index===0?' active':''),tab[1]);button.type='button';tabs.appendChild(button);
+            const panel=node('div','dish-tab-panel'+(index===0?' active':''),tab[2]);panels.appendChild(panel);
+            button.addEventListener('click',function(){tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});panels.querySelectorAll('.dish-tab-panel').forEach(function(p){p.classList.remove('active')});button.classList.add('active');panel.classList.add('active');revealDishTab(tabs,button)});
+        });
+        const reviewTab=node('button','dish-detail-tab','Отзывы');reviewTab.type='button';tabs.appendChild(reviewTab);panels.appendChild(reviewsPanel);
+        reviewTab.addEventListener('click',function(){tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});panels.querySelectorAll('.dish-tab-panel').forEach(function(p){p.classList.remove('active')});reviewTab.classList.add('active');reviewsPanel.classList.add('active');revealDishTab(tabs,reviewTab)});
+        body.append(tabs,panels);
+        const seller=detailData.seller||{};
+        const sellerCard=node('section','dish-seller-card');
+        const sellerHeader=node('div','dish-seller-header');
+        sellerHeader.appendChild(node('h2','', 'Продавец'));
+        sellerHeader.appendChild(node('strong','',seller.name||item.seller_name||'Повар'));
+        sellerHeader.appendChild(window.IcookAuthorAvatar.create(seller.name||item.seller_name||'Повар',item.seller_avatar,item.seller_avatar_version,item.seller_avatar_crop,'author-avatar-large dish-seller-avatar'));
+        sellerCard.appendChild(sellerHeader);
+        sellerCard.appendChild(node('p','dish-seller-stats', '★ '+Number(seller.rating||0).toFixed(1)+' · '+formatCount(seller.reviews_count)+' отзывов · '+formatCount(seller.orders_count)+' заказов · На IC '+sellerTenure(seller.created_at)));
+        const chatButton=node('button','detail-button secondary','Написать продавцу');chatButton.type='button';
+        chatButton.addEventListener('click',function(){openDishChat(item.id,seller.name||item.seller_name)});
+        sellerCard.appendChild(chatButton);sellerCard.classList.add('dish-separated-card');
+        const similar=node('section','similar-dishes-section');similar.appendChild(node('h2','', 'Похожие блюда'));
+        const grid=node('div','cards cols-2 similar-dishes-grid');
+        (detailData.similar||[]).forEach(function(d){grid.appendChild(makeSimilarDishCard(d))});
+        similar.appendChild(grid);
+        item._chefDishes=detailData.chef_dishes||[];
+        renderCard(item,body,'dish');
+        const mainCard=node('div','detail-card');
+        mainCard.append.apply(mainCard,Array.from(container.childNodes));
+        container.className='dish-detail-layout';
+        container.replaceChildren(mainCard,sellerCard,similar);
+    }
+    function renderRecipe(item){
+        const body=addHeader(item,'Рецепт');
+        const author=node('div','detail-author');
+        author.appendChild(window.IcookAuthorAvatar.create(item.author_name||'Автор',item.author_avatar,item.author_avatar_version,item.author_avatar_crop));
+        author.appendChild(node('span','',item.author_name||'Автор'));body.appendChild(author);
+        if(item.category_name)body.appendChild(node('div','detail-meta')).appendChild(node('span','',item.category_name));
+        body.appendChild(node('div','detail-description',item.description||'Подробное описание рецепта пока не добавлено.'));
+        const ingredients=parseArray(item.ingredients);
+        if(ingredients.length){const block=section('Ингредиенты');const list=node('ul','detail-list');ingredients.forEach(function(ingredient){const name=typeof ingredient==='string'?ingredient:[ingredient.name,ingredient.qty,ingredient.unit].filter(Boolean).join(' ');if(name)list.appendChild(node('li','',name))});block.appendChild(list);body.appendChild(block)}
+        const steps=parseArray(item.steps);
+        if(steps.length){const block=section('Приготовление');steps.forEach(function(step,index){const row=node('article','recipe-step');row.appendChild(node('span','recipe-step-number',String(index+1)));row.appendChild(node('div','recipe-step-text',step.text||step.description||''));const pictures=Array.isArray(step.images)?step.images:(step.image?[step.image]:[]);pictures.forEach(function(path){if(typeof path!=='string'||!path)return;const pic=node('img');pic.src=path;pic.alt='Фото шага '+(index+1);pic.loading='lazy';row.appendChild(pic)});block.appendChild(row)});body.appendChild(block)}
+        renderCard(item,body,'recipe');
+    }
+    function renderPlace(item){
+        const body=addHeader(item,'Место');
+        const meta=node('div','detail-meta');
+        if(item.type)meta.appendChild(node('span','',item.type));
+        if(item.distance)meta.appendChild(node('span','',item.distance));
+        if(meta.childElementCount)body.appendChild(meta);
+        if(item.address)body.appendChild(node('div','detail-description','Адрес: '+item.address));
+        const actions=node('div','detail-actions');
+        [['website','Открыть сайт'],['phone','Позвонить'],['email','Написать']].forEach(function(pair){const url=item[pair[0]]?safeExternalUrl(pair[0]==='phone'?'tel:'+item[pair[0]]:pair[0]==='email'?'mailto:'+item[pair[0]]:item[pair[0]]):'';if(url){const link=node('a','detail-button secondary',pair[1]);link.href=url;link.target=/^https?:/.test(url)?'_blank':'';if(link.target)link.rel='noopener noreferrer';actions.appendChild(link)}});
+        if(item.address){const map=node('a','detail-button secondary','На карте');map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);map.target='_blank';map.rel='noopener noreferrer';actions.appendChild(map)}
+        body.appendChild(actions);
+        renderCard(item,body,'place');
+    }
+    function renderCard(item,body,kind){
+        container.replaceChildren();
+        const src=imageUrl(item.image,kind==='place'&&window.IcookDefaultPlaceImage?window.IcookDefaultPlaceImage.random():(fallbackImages[kind]||''));
+        if(src){const picture=node('img','detail-image');picture.src=src;picture.alt=item.title||item.name||'';picture.onerror=function(){this.onerror=null;if(fallbackImages[kind])this.src=fallbackImages[kind];else this.remove()};picture.loading='eager';container.appendChild(picture)}
+        if(kind==='dish'&&Number(item.discount_percent)>0){const badge=node('span','dish-discount-badge','−'+Number(item.discount_percent)+'%');container.appendChild(badge)}
+        if(kind==='dish'&&Array.isArray(item._chefDishes)&&item._chefDishes.length){const gallery=node('div','dish-mini-strip dish-chef-strip');item._chefDishes.forEach(function(d){gallery.appendChild(makeMiniDishTile(d))});container.appendChild(gallery)}
+        container.appendChild(createFavoriteButton(item));
+        container.appendChild(body);
+    }
+    async function load(){
+        if(!validTypes.includes(type)||!id){container.innerHTML='<div class="detail-state">Не удалось определить избранный материал.</div>';return}
+        const entry=window.getFavoriteContent().find(function(row){return row.type===type&&String(row.id)===id});
+        try{
+            if(type==='place'){
+                let placeItem=null;
+                try{placeItem=JSON.parse(sessionStorage.getItem('icook-place-detail-'+id)||'null');sessionStorage.removeItem('icook-place-detail-'+id)}catch(e){}
+                if(!placeItem)placeItem=entry&&entry.item;
+                if(!placeItem)throw new Error('Не удалось загрузить информацию о месте.');
+                renderPlace(placeItem);document.title=(placeItem.name||'Подробнее')+' — Я готовлю — ты ешь!';return;
+            }
+            const endpoint=type==='dish'?'/api/dishes.php?ids=':'/api/recipes.php?ids=';
+            const response=await fetch(type==='dish'?'/api/dish_detail.php?id='+encodeURIComponent(id):endpoint+encodeURIComponent(id),{cache:'no-store'});
+            if(!response.ok)throw new Error('Не удалось загрузить подробную информацию.');
+            const data=await response.json();
+            const list=type==='dish'?[data.dish]:data.recipes;
+            const item=Array.isArray(list)&&list[0];
+            if(!data.success||!item)throw new Error('Материал не найден или больше недоступен.');
+            type==='dish'?renderDish(item,data):renderRecipe(item);
+            document.title=(item.title||'Подробнее')+' — Я готовлю — ты ешь!';
+        }catch(error){container.innerHTML='';container.appendChild(node('div','detail-state',error.message||'Не удалось загрузить материал.'))}
+    }
+    load();
+})();
+</script>
+<script src="assets/js/main.js?v=20261122141107"></script>
+<script src="assets/js/auth-home.js?v=20261105152159"></script>
+<script src="assets/js/auth-email-flow.js?v=20261105152159"></script>
+<script src="assets/js/phone-country.js?v=20261105152151"></script>
+<script src="assets/js/bubble-btn.js?v=20261105152151"></script>
+<script src="assets/js/fav-badge.js?v=20261122141107"></script>
+<script src="assets/js/site-catalog.js?v=20261124134252"></script>
+<script>
+(function(){
+    var button=document.getElementById('backToTop');
+    function update(){button.classList.toggle('visible',window.scrollY>300)}
+    window.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('scrollend',update);
+    button.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+    update();
+})();
+</script>
+<script src="assets/js/dish-stock-state.js?v=20261126125523" defer></script>
+</body>
+</html>

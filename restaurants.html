@@ -8,8 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <!-- Подключаем общие стили -->
-<link rel="stylesheet" href="assets/css/app.css?v=20261105152159">
-<link rel="stylesheet" href="assets/css/content-favorites.css?v=20261101115550">
+<link rel="stylesheet" href="assets/css/app.css?v=20261126230609">
+<link rel="stylesheet" href="assets/css/content-favorites.css?v=20261124124816">
+<script src="assets/js/content-card-navigation.js?v=20261122120829" defer></script>
 
 <style>
 /* Специфичные стили только для контента ресторанов */
@@ -138,8 +139,8 @@ button, .btn, a, label {
 <link rel="stylesheet" href="assets/css/site-fonts.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-catalog.css?v=20261105152159">
 <link rel="stylesheet" href="assets/css/site-select.css?v=20261105152159">
-<script src="assets/js/site-select.js?v=20261105152159" defer></script>
-<link rel="stylesheet" href="assets/css/site-header.css?v=20261105152159">
+<script src="assets/js/site-select.js?v=20261122072403" defer></script>
+<link rel="stylesheet" href="assets/css/site-header.css?v=20261115141314">
 <script src="assets/js/site-header.js?v=20261105152159" defer></script>
 <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
@@ -264,8 +265,9 @@ button, .btn, a, label {
         © 2026 Я готовлю — ты ешь!
     </footer>
 
-<script src="assets/js/main.js?v=20261105152159"></script>
+<script src="assets/js/main.js?v=20261122141107"></script>
 <script src="assets/js/favorites-store.js?v=20261101115409"></script>
+<script src="assets/js/default-place-image.js?v=20261122081936"></script>
 <script>
 // --- Поиск заведений рядом ---
 let venues = [];
@@ -422,7 +424,7 @@ async function fetchNearbyVenues(lat, lon, radius) {
             name: venue.name || 'Заведение',
             type: venue.type || 'Заведение',
             address: venue.addr || 'Адрес не указан',
-            image: getPlaceImage(venue.img),
+            image: getPlaceImage(venue.img) || window.IcookDefaultPlaceImage.random(),
             website: getWebsite(venue.website),
             email: String(venue.email || '').split(/[;,]/)[0].trim(),
             phone: String(venue.phone || '').split(/[;,]/)[0].trim(),
@@ -596,23 +598,23 @@ window.addEventListener('resize', updateRestaurantTrackHeight);
 
 function createVenueCard(venue, position, interactive) {
     const card = document.createElement('article');
-    card.className = 'venue-card is-' + position + (interactive && venue.website ? ' is-link' : '');
+    card.className = 'venue-card is-' + position + (interactive && venue.venueId ? ' is-link content-detail-card' : '');
+    if (interactive && venue.venueId) {
+        card.dataset.detailType = 'place';
+        card.dataset.detailId = String(venue.venueId);
+        card._detailItem = {
+            venueId: venue.venueId, name: venue.name, type: venue.type,
+            address: venue.address, image: venue.image, website: venue.website,
+            email: venue.email, phone: venue.phone, distance: venue.distance
+        };
+    }
     if (!interactive) {
         card.setAttribute('aria-hidden', 'true');
         card.inert = true;
-    } else if (venue.website) {
+    } else if (venue.venueId) {
         card.tabIndex = 0;
         card.setAttribute('role', 'link');
-        card.setAttribute('aria-label', venue.name + ', открыть сайт заведения');
-        card.addEventListener('click', function (event) {
-            if (!event.target.closest('a, button')) window.location.assign(venue.website);
-        });
-        card.addEventListener('keydown', function (event) {
-            if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a, button')) {
-                event.preventDefault();
-                window.location.assign(venue.website);
-            }
-        });
+        card.setAttribute('aria-label', venue.name + ', подробная информация');
     }
 
     if (interactive && venue.venueId) {
@@ -1334,11 +1336,11 @@ document.addEventListener('DOMContentLoaded', function(){
 
 
 <script src="assets/js/lang.js?v=20261021162340"></script>
-<script src="assets/js/notifications.js?v=20261021133630"></script>
+<script src="assets/js/notifications.js?v=20261115141314"></script>
 <script src="assets/js/footer.js?v=20261021131201"></script>
-<script src="assets/js/fav-badge.js?v=20261021133523"></script>
+<script src="assets/js/fav-badge.js?v=20261122141107"></script>
 <script src="assets/js/phone-country.js?v=20261105152151"></script><script src="assets/js/bubble-btn.js?v=20261105152151"></script>
-<script src="assets/js/site-catalog.js?v=20261105152159"></script>
+<script src="assets/js/site-catalog.js?v=20261124134252"></script>
 <script src="assets/js/auth-home.js?v=20261105152159"></script>
 <script src="assets/js/auth-email-flow.js?v=20261105152159"></script>
 <style>
@@ -1362,5 +1364,6 @@ document.addEventListener('DOMContentLoaded', function(){
     else init();
 })();
 </script>
+<script src="assets/js/modal-back.js?v=20261120145819" defer></script>
 </body>
 </html>

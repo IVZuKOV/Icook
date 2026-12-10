@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сегодня готовлю — Я готовлю — ты ешь!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css?v=20261126230609">
+<link rel="stylesheet" href="assets/css/site-fonts.css?v=20261105152159">
+<link rel="stylesheet" href="assets/css/site-select.css?v=20261105152159">
+<link rel="stylesheet" href="assets/css/site-catalog.css?v=20261105152159">
+<link rel="stylesheet" href="assets/css/site-header.css?v=20261115141314">
+<script src="assets/js/site-header.js?v=20261105152159" defer></script>
+<script src="assets/js/site-select.js?v=20261122072403" defer></script>
+<style>
+:root{--neon:#1e40af;--neon-dark:#1e3a8a;--neon-glow:rgba(30,64,175,.12);--bg:#fff;--text-main:#1e293b;--text-muted:#64748b;--card-bg:#f8fafc;--header-bg:rgba(255,255,255,.96);--border-color:rgba(30,64,175,.15)}
+[data-theme=dark]{--neon:#fff;--neon-dark:#e2e8f0;--neon-glow:rgba(255,255,255,.14);--bg:#0f172a;--text-main:#f8fafc;--text-muted:#94a3b8;--card-bg:#1e293b;--header-bg:rgba(15,23,42,.96);--border-color:rgba(255,255,255,.15)}
+*{box-sizing:border-box}body{margin:0;padding-bottom:88px;background:var(--bg);color:var(--text-main);font:15px/1.5 'Rubik','Nunito',sans-serif}
+.site-header{padding:16px 40px;display:flex;align-items:center;position:sticky;top:0;z-index:100;background:var(--header-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);box-shadow:0 4px 30px rgba(30,64,175,.1)}
+.header-left{display:flex;align-items:center}.logo{display:flex;align-items:center;gap:12px;color:var(--neon-dark);font-size:clamp(16px,3.5vw,28px);font-weight:800;text-shadow:0 0 8px rgba(30,64,175,.4),0 0 20px rgba(30,64,175,.2);white-space:nowrap}.logo-icon{width:44px;height:44px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(30,64,175,1)) drop-shadow(0 0 20px rgba(30,64,175,.6))}
+.bottom-bar{height:56px;min-height:56px;max-height:56px;position:fixed;bottom:0;left:0;right:0;z-index:100;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:8px;backdrop-filter:blur(16px);background:var(--header-bg);border-top:1px solid var(--border-color);box-shadow:0 -4px 30px rgba(30,64,175,.1)}
+.bottom-bar .header-right{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap}.bottom-bar .catalog-btn,.bottom-bar .icon-btn,.bottom-bar .user-btn-wrap{width:40px;height:40px;min-width:40px;background:transparent;border:0;border-radius:50%;box-shadow:none;color:var(--neon-dark);display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}.bottom-bar .catalog-btn:hover,.bottom-bar .icon-btn:hover{background:var(--neon-glow);transform:scale(1.05)}.bottom-bar svg{width:20px;height:20px}
+[data-theme=dark] .site-header{background:rgba(11,17,32,.98)}
+.manage-page{max-width:1500px;margin:0 auto;padding:28px clamp(12px,3vw,32px) 60px}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}.page-heading h1{margin:0;color:var(--neon-dark);font-size:clamp(24px,4vw,34px);line-height:1.2}.page-heading p{margin:6px 0 0;color:var(--text-muted);font-size:14px}
+.export-btn,.save-stock-btn{min-height:40px;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border-color);border-radius:11px;background:var(--card-bg);color:var(--text-main);font:700 13px 'Rubik',sans-serif;cursor:pointer}.export-btn:hover,.save-stock-btn:hover{border-color:var(--neon);background:var(--neon-glow)}.export-btn:disabled,.save-stock-btn:disabled{opacity:.5;cursor:not-allowed}
+.excel-mark{width:25px;height:25px;display:grid;place-items:center;border-radius:5px;background:#168447;color:#fff;font-weight:800;font-size:15px;box-shadow:inset -4px 0 rgba(0,0,0,.12)}
+.inventory-summary{margin:0 0 12px;padding:11px 14px;border:1px solid var(--border-color);border-radius:12px;background:var(--neon-glow);color:var(--neon-dark);font-weight:700;font-size:13px}
+.bulk-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:12px;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg)}.selection-summary{display:flex;align-items:center;gap:12px;margin-right:auto}.selection-count{color:var(--text-muted);font-size:13px}.clear-selection{padding:4px 0;border:0;background:transparent;color:#1e40af;font:700 13px 'Rubik',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .bulk-toolbar select{min-width:185px;min-height:40px;padding:8px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg);color:var(--text-main);font:600 13px 'Rubik',sans-serif}
+ .bulk-toolbar .site-select[data-select-class~="bulk-availability-select"]{width:auto;min-width:185px;flex:0 1 240px}
+ .bulk-toolbar .site-select[data-select-class~="bulk-availability-select"] .site-select-trigger{min-height:40px;padding:8px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg);color:var(--text-main);font:600 13px 'Rubik',sans-serif;box-shadow:none;outline:none}
+ .bulk-toolbar .site-select[data-select-class~="bulk-availability-select"] .site-select-trigger:hover{background:var(--neon-glow)}
+ .bulk-toolbar .site-select[data-select-class~="bulk-availability-select"] .site-select-trigger:focus,.bulk-toolbar .site-select[data-select-class~="bulk-availability-select"] .site-select-trigger[aria-expanded="true"]{border-color:var(--neon)!important;box-shadow:0 0 0 3px var(--neon-glow)!important;outline:none!important}
+ [data-theme=dark] .bulk-toolbar .site-select[data-select-class~="bulk-availability-select"] .site-select-trigger:focus,[data-theme=dark] .bulk-toolbar .site-select[data-select-class~="bulk-availability-select"] .site-select-trigger[aria-expanded="true"]{border-color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.22),0 0 12px rgba(255,255,255,.35)!important}
+  .apply-status,.save-stock-btn{min-height:40px;padding:8px 14px;border:1px solid #1e40af;border-radius:10px;background:#1e40af;color:#fff;font:700 13px 'Rubik',sans-serif;text-shadow:0 0 5px rgba(255,255,255,.75),0 0 12px rgba(255,255,255,.4);box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s,transform .15s}
+  .apply-status:hover:not(:disabled),.save-stock-btn:hover:not(:disabled){background:#1e3a8a;border-color:#1e3a8a;box-shadow:none}
+  .apply-status:active:not(:disabled),.save-stock-btn:active:not(:disabled){background:#1e40af;border-color:#1e40af;transform:translateY(3px) scale(.98);box-shadow:none}
+  .apply-status.is-pressing,.save-stock-btn.is-pressing{transform:translateY(3px) scale(.98)}
+  .apply-status:disabled,.save-stock-btn:disabled{opacity:1;cursor:not-allowed;box-shadow:none;filter:none}
+  [data-theme=dark] .apply-status,[data-theme=dark] .save-stock-btn{border-color:#fff;background:#1e293b;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.5);box-shadow:0 0 7px rgba(255,255,255,.62),inset 0 0 0 1px rgba(255,255,255,.24)}
+  [data-theme=dark] .apply-status:hover:not(:disabled),[data-theme=dark] .save-stock-btn:hover:not(:disabled){border-color:#fff;background:#334155;box-shadow:0 0 11px rgba(255,255,255,.78),inset 0 0 0 1px rgba(255,255,255,.34)}
+  [data-theme=dark] .apply-status:active:not(:disabled),[data-theme=dark] .save-stock-btn:active:not(:disabled){border-color:#fff;background:#1e293b;transform:translateY(3px) scale(.98);box-shadow:0 0 6px rgba(255,255,255,.58),inset 0 0 0 1px rgba(255,255,255,.2)}
+  [data-theme=dark] .apply-status.is-pressing,[data-theme=dark] .save-stock-btn.is-pressing{border-color:#fff;background:#1e293b;transform:translateY(3px) scale(.98);box-shadow:0 0 6px rgba(255,255,255,.58),inset 0 0 0 1px rgba(255,255,255,.2)}
+  .table-scroll{max-height:none;min-height:0;overflow-x:auto;overflow-y:clip;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.dishes-table{width:100%;min-width:560px;border-collapse:separate;border-spacing:0;text-align:left;font-size:13px}.dishes-table th{position:static;z-index:2;padding:12px 11px;background:var(--card-bg);color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border-color);white-space:nowrap}.dishes-table td{padding:10px 11px;vertical-align:middle;border-bottom:1px solid var(--border-color);line-height:1.4}.dishes-table tbody tr:last-child td{border-bottom:0}.dishes-table tbody tr:hover{background:var(--neon-glow)}.dishes-table input[type=checkbox]{width:17px;height:17px;accent-color:var(--neon);cursor:pointer}
+  .dish-cell{display:flex;align-items:center;gap:8px;min-width:0}.dish-thumb{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:9px;background:var(--bg)}.dish-info{flex:1;min-width:0}.dish-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:1;font-weight:700;line-height:15px;color:var(--text-main)}.dish-details{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;margin-top:1px}.dish-details-text{flex:1;min-width:0;overflow:hidden}.dish-category{display:block;overflow:hidden;color:var(--text-muted);font-size:10px;line-height:12px;text-overflow:ellipsis;white-space:nowrap}.dish-meta{display:block;overflow:hidden;margin-top:1px;color:var(--neon-dark);font-size:10px;font-weight:700;line-height:12px;text-overflow:ellipsis;white-space:nowrap}.dish-status{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:34px;padding:3px 5px;border:0;border-radius:8px;background:rgba(16,185,129,.13);color:#059669;font:700 10px/12px 'Rubik',sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.dish-status.off{background:rgba(239,68,68,.12);color:#dc2626}.dish-status span{display:block}
+  .stock-input{box-sizing:border-box;flex:1 1 auto;width:0;min-width:0;height:30px;min-height:30px;margin:0!important;padding:0!important;border:0;border-radius:0;background:transparent;color:var(--text-main);font:700 14px/30px 'Rubik',sans-serif;text-align:center;vertical-align:middle;appearance:textfield;-moz-appearance:textfield}.stock-input::-webkit-inner-spin-button,.stock-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.stock-input:focus{outline:none;box-shadow:none}.stock-input.dirty{color:var(--neon-dark)}.stock-hint{display:block;margin-top:4px;color:var(--text-muted);font-size:10px}
+  .stock-counter{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:4px;width:136px;min-width:136px;height:42px;padding:4px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg);box-shadow:0 2px 8px rgba(30,64,175,.08)}.stock-counter:focus-within{border-color:var(--neon);box-shadow:0 0 0 2px var(--neon-glow)}.stock-counter .qty-btn{box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:var(--card-bg);color:var(--neon-dark);font-size:17px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .1s ease,box-shadow .1s ease,transform .08s ease}.stock-counter .qty-btn:hover:not(:disabled){background:var(--neon-glow)}.stock-counter .qty-btn:active:not(:disabled){background:var(--neon-glow);box-shadow:inset 0 1px 2px rgba(15,23,42,.18);transform:translateY(1px)}[data-theme=dark] .stock-counter .qty-btn:active:not(:disabled){box-shadow:inset 0 1px 2px rgba(0,0,0,.28)}.stock-counter .qty-btn:disabled{opacity:.4;cursor:not-allowed}.stock-counter .stock-input{text-align:center!important}.stock-cell-content{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.table-state{padding:48px 20px;text-align:center;color:var(--text-muted)}
+.toast{position:fixed;right:20px;bottom:72px;z-index:200;max-width:min(440px,calc(100vw - 32px));padding:13px 18px;border:1px solid var(--border-color);border-radius:12px;background:var(--card-bg);color:var(--text-main);box-shadow:0 10px 30px rgba(0,0,0,.16);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}.toast.visible{opacity:1;transform:translateY(0)}
+@media(max-width:900px){.site-header{padding:12px 16px}.logo{font-size:18px;gap:10px}.logo-icon{width:36px;height:36px}}
+@media(max-width:600px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading>.export-btn{align-self:stretch}.bulk-toolbar{align-items:stretch}.selection-summary{width:100%;justify-content:space-between;margin:0}.bulk-toolbar select,.apply-status,.save-stock-btn{width:100%}.bulk-toolbar .site-select[data-select-class~="bulk-availability-select"]{width:100%;min-width:0;flex:1 1 100%}.dishes-table{min-width:100%;table-layout:fixed}.dishes-table th,.dishes-table td{padding:7px 4px}.dishes-table th:first-child,.dishes-table td:first-child{width:32px}.dishes-table th:nth-child(3),.dishes-table td:nth-child(3){width:124px}.dish-cell{gap:5px}.dish-thumb{width:36px;height:36px;flex-basis:36px}.dish-status{flex-basis:58px;padding:3px 2px;font-size:9px;line-height:11px}.stock-counter{width:112px;min-width:112px;height:40px;padding:3px;gap:2px}.stock-counter .qty-btn{flex-basis:26px;width:26px;height:28px;min-width:26px;min-height:28px}.stock-input{height:28px;min-height:28px;font-size:13px;line-height:28px}}
+@media(max-width:360px){.dish-thumb{display:none}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('site-theme')==='dark'?'dark':'light'}catch(e){}</script>
+</head>
+<body>
+<div class="catalog-overlay" id="catalogOverlay" onclick="toggleCatalog()"></div>
+<div class="catalog-drawer" id="catalogDrawer"><h3>Каталог сайта</h3><a href="index.html" class="catalog-link">Главная</a><a href="menu.html" class="catalog-link">Меню</a><a href="profile.html" class="catalog-link">Профиль</a><a href="orders-management.html" class="catalog-link">Заказы мне</a></div>
+<header class="site-header"><div class="header-left"><a href="profile.html" class="logo" style="text-decoration:none"><svg class="logo-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#1e40af"/><stop offset="50%" style="stop-color:#1e40af"/><stop offset="100%" style="stop-color:#1e3a8a"/></linearGradient></defs><path d="M10 44 C10 26 20 12 32 12 C44 12 54 26 54 44" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round"/><path d="M24 12 V6 A8 8 0 0 1 40 6 V12" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="4" r="3" fill="url(#logoGrad)"/><ellipse cx="32" cy="48" rx="22" ry="4" fill="none" stroke="url(#logoGrad)" stroke-width="2.5"/></svg>Я готовлю — ты ешь!</a></div></header>
+<nav class="bottom-bar" aria-label="Основная навигация">
+  <div class="header-right">
+    <button class="catalog-btn" onclick="toggleCatalog()" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a href="index.html" class="icon-btn" aria-label="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></a>
+    <button class="icon-btn" id="authBtnIcon" onclick="openAuth()" aria-label="Войти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+    <a href="profile.html" id="userNameBtn" class="user-btn-wrap" style="display:none;text-decoration:none;"><span class="user-btn-letter" id="userLetter"></span></a>
+    <button class="icon-btn" onclick="window.location.href='cart.html'" aria-label="Корзина"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span id="cartBadge" style="display:none;"></span></button>
+    <a href="favorites.html" class="icon-btn" id="favHeaderBtn" aria-label="Избранное" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span id="favHeaderBadge" style="position:absolute;top:-4px;right:-4px;background:#e60023;color:#fff;font-size:9px;font-weight:bold;border-radius:50%;width:16px;height:16px;display:none;align-items:center;justify-content:center;">0</span></a>
+    <button class="icon-btn theme-btn" onclick="toggleTheme()" aria-label="Тема"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button>
+  </div>
+</nav>
+<main class="manage-page">
+    <div class="page-heading"><div><h1>Сегодня готовлю</h1><p>Управляйте меню, остатками и стоп-листом.</p></div><button class="export-btn" id="exportDishes" type="button" title="Скачать таблицу для Excel"><span class="excel-mark" aria-hidden="true">X</span>Скачать Excel</button></div>
+    <div class="inventory-summary" id="inventorySummary" role="status">Загружаем ваши блюда…</div>
+    <section class="bulk-toolbar" aria-label="Массовое управление блюдами">
+        <div class="selection-summary"><span class="selection-count" id="selectionCount">Выбрано: 0</span><button class="clear-selection" id="clearSelection" type="button">Сбросить</button></div>
+        <select id="bulkAvailability" class="bulk-availability-select" aria-label="Действие с выбранными блюдами"><option value="">Действие со стоп-листом</option><option value="0">Отправить в стоп-лист</option><option value="1">Вернуть в меню</option></select>
+        <button class="apply-status" id="applyAvailability" type="button" disabled>Применить к выбранным</button>
+        <button class="save-stock-btn" id="saveStock" type="button" disabled>Сохранить остатки</button>
+    </section>
+     <div class="table-scroll"><table class="dishes-table"><thead><tr><th><input id="selectAll" type="checkbox" aria-label="Выбрать все блюда"></th><th>Блюдо</th><th>Остаток</th></tr></thead><tbody id="dishesTableBody"><tr><td class="table-state" colspan="3">Загружаем блюда…</td></tr></tbody></table></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+    'use strict';
+    var dishes=[];
+    var tbody=document.getElementById('dishesTableBody');
+    var selectAll=document.getElementById('selectAll');
+    var bulkAvailability=document.getElementById('bulkAvailability');
+    var applyButton=document.getElementById('applyAvailability');
+    var saveButton=document.getElementById('saveStock');
+    var selectionCount=document.getElementById('selectionCount');
+    var toastTimer;
+    function toast(message){var el=document.getElementById('toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('visible')},3200)}
+    function text(value){return value===null||value===undefined||value===''?'—':String(value)}
+    function escCsv(value){var cell=String(value===null||value===undefined?'':value);if(/^[=+\-@\t\r]/.test(cell))cell="'"+cell;return '"'+cell.replace(/"/g,'""')+'"'}
+    function selectedIds(){return Array.from(tbody.querySelectorAll('.dish-select:checked')).map(function(box){return Number(box.value)}).filter(Boolean)}
+    function updateControls(){
+        var boxes=Array.from(tbody.querySelectorAll('.dish-select')),selected=boxes.filter(function(box){return box.checked}).length;
+        selectionCount.textContent='Выбрано: '+selected;
+        applyButton.disabled=!selected||!bulkAvailability.value;
+        selectAll.checked=boxes.length>0&&selected===boxes.length;
+        selectAll.indeterminate=selected>0&&selected<boxes.length;
+        saveButton.disabled=!tbody.querySelector('.stock-input.dirty');
+    }
+    function updateSummary(){
+        var tracked=dishes.filter(function(d){return d.remaining_count!==null&&d.remaining_count!==undefined});
+        var sum=tracked.reduce(function(total,d){return total+Number(d.remaining_count||0)},0);
+        document.getElementById('inventorySummary').textContent='Всего блюд: '+dishes.length+' · В наличии по указанным остаткам: '+sum+' шт. · Без лимита: '+(dishes.length-tracked.length);
+    }
+    function render(){
+        tbody.replaceChildren();
+         if(!dishes.length){var row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=3;cell.className='table-state';cell.textContent='Блюд пока нет';row.appendChild(cell);tbody.appendChild(row);updateSummary();updateControls();return}
+        dishes.forEach(function(dish){
+            var row=document.createElement('tr');row.dataset.dishId=String(dish.id);
+            var selectCell=document.createElement('td'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.className='dish-select';checkbox.value=String(dish.id);checkbox.setAttribute('aria-label','Выбрать '+dish.title);checkbox.addEventListener('change',updateControls);selectCell.appendChild(checkbox);row.appendChild(selectCell);
+             var dishCell=document.createElement('td'),dishWrap=document.createElement('div'),image=document.createElement('img'),nameWrap=document.createElement('div'),name=document.createElement('div'),details=document.createElement('div'),detailsText=document.createElement('div'),category=document.createElement('span'),meta=document.createElement('span'),status=document.createElement('button');
+             dishWrap.className='dish-cell';image.className='dish-thumb';image.src=dish.image||'/assets/images/default-dishes/noodles.jpg';image.alt='';image.onerror=function(){this.onerror=null;this.src='/assets/images/default-dishes/noodles.jpg'};
+             var available=Number(dish.is_available)===1;
+             nameWrap.className='dish-info';name.className='dish-name';name.textContent=text(dish.title);details.className='dish-details';detailsText.className='dish-details-text';category.className='dish-category';category.textContent=text(dish.category_name);meta.className='dish-meta';meta.textContent=Number(dish.price||0).toLocaleString('ru-RU')+' ₽ · '+text(dish.weight);detailsText.append(category,meta);
+             status.type='button';status.className='dish-status'+(available?'':' off');status.setAttribute('aria-label','Изменить статус блюда '+dish.title+'; сейчас '+(available?'в меню':'в стоп-листе'));status.title='Нажмите, чтобы '+(available?'отправить в стоп-лист':'вернуть в меню');status.innerHTML=available?'<span>В</span><span>меню</span>':'<span>В стоп-</span><span>листе</span>';status.addEventListener('click',function(){setAvailability([Number(dish.id)],available?0:1)});details.append(detailsText,status);nameWrap.append(name,details);dishWrap.append(image,nameWrap);dishCell.appendChild(dishWrap);row.appendChild(dishCell);
+            var stockCell=document.createElement('td'),stock=document.createElement('input'),hint=document.createElement('span');
+            stock.type='number';stock.min='0';stock.max='1000000';stock.step='1';stock.inputMode='numeric';stock.className='stock-input';stock.dataset.dishId=String(dish.id);stock.value=dish.remaining_count===null||dish.remaining_count===undefined?'':String(dish.remaining_count);stock.dataset.originalValue=stock.value;stock.placeholder='Без лимита';stock.setAttribute('aria-label','Остаток блюда '+dish.title);
+            hint.className='stock-hint';hint.textContent='пусто — без лимита';
+             var counter=document.createElement('div'),minus=document.createElement('button'),plus=document.createElement('button');
+              counter.className='stock-counter qty-control';minus.type=plus.type='button';minus.className=plus.className='qty-btn';minus.textContent='−';plus.textContent='+';minus.setAttribute('aria-label','Уменьшить остаток');plus.setAttribute('aria-label','Увеличить остаток');stock.setAttribute('aria-label','Остаток блюда '+dish.title+'; пусто — без лимита');minus.disabled=stock.value==='';plus.disabled=Number(stock.value)>=1000000;minus.addEventListener('click',function(){adjustStock(dish.id,-1,stock,minus,plus)});plus.addEventListener('click',function(){adjustStock(dish.id,1,stock,minus,plus)});counter.append(minus,stock,plus);
+             var stockContent=document.createElement('div');stockContent.className='stock-cell-content';stockContent.appendChild(counter);stockCell.append(stockContent,hint);row.appendChild(stockCell);
+            tbody.appendChild(row);
+        });
+        updateSummary();updateControls();
+    }
+    async function loadDishes(){
+        try{
+            var response=await fetch('/api/seller_dishes_manage.php',{credentials:'include',cache:'no-store'}),data=await response.json();
+            if(response.status===401)throw new Error('Войдите в аккаунт повара, чтобы управлять блюдами.');
+            if(!response.ok||!data.success)throw new Error(data.error||'Не удалось загрузить блюда.');
+            dishes=Array.isArray(data.dishes)?data.dishes:[];
+            render();
+         }catch(error){tbody.innerHTML='';var row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=3;cell.className='table-state';cell.textContent=error.message||'Не удалось загрузить блюда';row.appendChild(cell);tbody.appendChild(row);document.getElementById('inventorySummary').textContent='Не удалось загрузить остатки.'}
+    }
+    async function setAvailability(ids,value){
+        if(!ids.length)return;
+        value=Number(value);
+        if(tbody.querySelector('.stock-input.dirty')){toast('Сначала сохраните изменённые остатки');return}
+        applyButton.disabled=true;
+        try{
+            var response=await fetch('/api/seller_dishes_manage.php',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'availability',dish_ids:ids,is_available:Number(value)})}),data=await response.json();
+            if(!response.ok||!data.success)throw new Error(data.error||'Не удалось изменить статус.');
+            toast(value?'Блюда возвращены в меню':'Блюда отправлены в стоп-лист');
+            await loadDishes();
+        }catch(error){toast(error.message||'Ошибка изменения статуса');updateControls()}
+    }
+    async function saveStocks(){
+        var items=Array.from(tbody.querySelectorAll('.stock-input.dirty')).map(function(input){return {dish_id:Number(input.dataset.dishId),remaining_count:input.value===''?null:Number(input.value)}});
+        if(!items.length)return;
+        if(items.some(function(item){return item.remaining_count!==null&&(!Number.isInteger(item.remaining_count)||item.remaining_count<0||item.remaining_count>1000000)})){toast('Остаток должен быть целым числом от 0 до 1 000 000');return}
+        saveButton.disabled=true;saveButton.textContent='Сохраняем…';
+        try{
+            var response=await fetch('/api/seller_dishes_manage.php',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stock',items:items})}),data=await response.json();
+            if(!response.ok||!data.success)throw new Error(data.error||'Не удалось сохранить остатки.');
+            toast('Остатки сохранены');await loadDishes();
+        }catch(error){toast(error.message||'Ошибка сохранения остатков')}
+        finally{saveButton.textContent='Сохранить остатки';updateControls()}
+    }
+    function adjustStock(dishId,delta,stock,minus,plus){
+        var current=stock.value===''?null:Number(stock.value),next;
+        if(delta>0){
+            if(current!==null&&current>=1000000){toast('Максимальный остаток — 1 000 000');return}
+            next=current===null?1:current+1;
+        }else{
+            if(current===null)return;
+            next=current===0?null:current-1;
+        }
+        stock.value=next===null?'':String(next);
+        stock.dispatchEvent(new Event('input',{bubbles:true}));
+        minus.disabled=stock.value==='';
+        plus.disabled=Number(stock.value)>=1000000;
+    }
+    function exportDishes(){
+        if(!dishes.length){toast('Нет блюд для выгрузки');return}
+        var columns=[['Название',function(d){return d.title}],['Категория',function(d){return d.category_name}],['Цена',function(d){return d.price}],['Статус',function(d){return Number(d.is_available)===1?'В меню':'В стоп-листе'}],['Остаток',function(d){return d.remaining_count===null||d.remaining_count===undefined?'Без лимита':d.remaining_count}],['Вес/объём',function(d){return d.weight}]];
+        var lines=['sep=;',columns.map(function(c){return escCsv(c[0])}).join(';')];
+        dishes.forEach(function(d){lines.push(columns.map(function(c){return escCsv(c[1](d))}).join(';'))});
+        var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='today-cooking-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    }
+    selectAll.addEventListener('change',function(){tbody.querySelectorAll('.dish-select').forEach(function(box){box.checked=selectAll.checked});updateControls()});
+    document.getElementById('clearSelection').addEventListener('click',function(){tbody.querySelectorAll('.dish-select').forEach(function(box){box.checked=false});selectAll.checked=false;updateControls()});
+    bulkAvailability.addEventListener('change',updateControls);
+    function bindPressEffect(button){
+        var timer;
+        function press(event){
+            if(button.disabled)return;
+            if(event.type==='keydown'&&event.key!=='Enter'&&event.key!==' ')return;
+            button.classList.add('is-pressing');
+            clearTimeout(timer);
+            timer=setTimeout(function(){button.classList.remove('is-pressing')},180);
+        }
+        button.addEventListener('pointerdown',press);
+        button.addEventListener('keydown',press);
+        button.addEventListener('pointercancel',function(){clearTimeout(timer);button.classList.remove('is-pressing')});
+    }
+    bindPressEffect(applyButton);
+    bindPressEffect(saveButton);
+    applyButton.addEventListener('click',function(){setAvailability(selectedIds(),bulkAvailability.value)});
+    saveButton.addEventListener('click',saveStocks);
+    document.getElementById('exportDishes').addEventListener('click',exportDishes);
+    function updateStockInput(event){
+        if(!event.target.matches('.stock-input'))return;
+        event.target.classList.toggle('dirty',event.target.value!==event.target.dataset.originalValue);
+        var counter=event.target.closest('.stock-counter');
+        if(counter){var minus=counter.querySelector('.qty-btn:first-child'),plus=counter.querySelector('.qty-btn:last-child');if(minus)minus.disabled=event.target.value==='';if(plus)plus.disabled=Number(event.target.value)>=1000000}
+        updateControls();
+    }
+    tbody.addEventListener('input',updateStockInput);
+    tbody.addEventListener('change',updateStockInput);
+    loadDishes();
+})();
+</script>
+<script src="assets/js/main.js?v=20261122141107"></script>
+<script src="assets/js/auth-home.js?v=20261105152159"></script>
+<script src="assets/js/auth-email-flow.js?v=20261105152159"></script>
+<script src="assets/js/phone-country.js?v=20261105152151"></script>
+<script src="assets/js/bubble-btn.js?v=20261105152151"></script>
+<script src="assets/js/site-catalog.js?v=20261124134252"></script>
+<script src="assets/js/fav-badge.js?v=20261122141107"></script>
+<script src="assets/js/quantity-hold.js?v=20261126112634" defer></script>
+</body>
+</html>

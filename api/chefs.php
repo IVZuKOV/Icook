@@ -23,8 +23,8 @@ if ($search !== '') {
     array_push($params, $like, $like, $like);
 }
 if ($categoryId > 0) {
-    $where .= ' AND EXISTS (SELECT 1 FROM dishes cd WHERE cd.user_id = u.id AND cd.is_available = 1 AND cd.category_id = ?)';
-    $params[] = $categoryId;
+    $where .= ' AND EXISTS (SELECT 1 FROM dishes cd WHERE cd.user_id = u.id AND cd.is_available = 1 AND cd.category_id IN (SELECT id FROM categories WHERE id = ? OR parent_id = ? OR parent_id IN (SELECT id FROM categories WHERE parent_id = ?)))';
+    array_push($params, $categoryId, $categoryId, $categoryId);
 }
 try {
     $count = $pdo->prepare("SELECT COUNT(*) FROM users u WHERE $where");
@@ -35,6 +35,9 @@ try {
     // Только публичные данные: без телефона, email, адреса и координат.
     $stmt = $pdo->prepare(
         "SELECT u.id, u.name, u.city, u.country,
+                CASE WHEN u.avatar_public = 1 THEN u.avatar ELSE '' END AS avatar,
+                CASE WHEN u.avatar_public = 1 THEN u.avatar_version ELSE '' END AS avatar_version,
+                CASE WHEN u.avatar_public = 1 THEN u.avatar_crop ELSE NULL END AS avatar_crop,
                 LEFT(u.seller_description, 500) AS description,
                 (SELECT COUNT(*) FROM dishes d WHERE d.user_id = u.id AND d.is_available = 1) AS dish_count
          FROM users u WHERE $where ORDER BY u.name ASC, u.id ASC LIMIT ? OFFSET ?"
