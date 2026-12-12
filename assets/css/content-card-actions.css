@@ -24,7 +24,7 @@
 .cc-action-icon-twins svg{display:block;width:24px;height:24px}
 .cc-collection-picker[hidden]{display:none}
 .cc-picker-heading{display:flex;align-items:center;gap:9px;min-height:42px;color:var(--neon-dark,#1e3a8a);font-size:14px;font-weight:800}
-.cc-picker-back{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--border-color,rgba(30,64,175,.16));border-radius:9px;background:transparent;color:inherit;font-size:23px;cursor:pointer}
+.cc-picker-back{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid var(--border-color,rgba(30,64,175,.16));border-radius:11px;background:var(--neon-glow,rgba(30,64,175,.08));color:var(--neon-dark,#1e3a8a);cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}.cc-picker-back:hover{border-color:var(--neon,#1e40af);background:var(--neon-glow,rgba(30,64,175,.14));transform:translateX(-1px)}.cc-picker-back:focus-visible{outline:2px solid var(--neon,#1e40af);outline-offset:2px}.cc-picker-back svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cc-collection-list{display:grid;gap:5px;max-height:220px;overflow:auto;padding:4px 0}
 .cc-collection-choice{min-height:40px;padding:8px 10px;border:1px solid var(--border-color,rgba(30,64,175,.16));border-radius:10px;background:var(--bg,#fff);color:var(--text-main,#1e293b);font:600 13px 'Rubik',sans-serif;text-align:left;cursor:pointer}
 .cc-collection-choice:hover{border-color:var(--neon,#1e40af);background:var(--neon-glow,rgba(30,64,175,.12))}

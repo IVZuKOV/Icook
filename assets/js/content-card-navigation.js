@@ -86,7 +86,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=20261212120000';
+        link.href = 'assets/css/content-card-actions.css?v=20261212121500';
         document.head.appendChild(link);
     }
 
@@ -230,7 +230,7 @@
         var back = document.createElement('button');
         back.type = 'button';
         back.className = 'cc-picker-back';
-        back.textContent = '‹';
+        back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
         back.setAttribute('aria-label', 'Назад к действиям');
         back.addEventListener('click', function () {
             picker.hidden = true;
