@@ -15,6 +15,7 @@
     var hideDialog = null;
     var currentCardItem = null;
     var stylesheetAdded = false;
+    var pageScrollLock = null;
 
     function isProfilePage() {
         return /(?:^|\/)profile\.html$/i.test(window.location.pathname);
@@ -85,7 +86,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=2026121009';
+        link.href = 'assets/css/content-card-actions.css?v=20261212120000';
         document.head.appendChild(link);
     }
 
@@ -500,8 +501,49 @@
         };
     }
 
+    function preventBackgroundScroll(event) {
+        if (actionPanel && actionPanel.contains(event.target)) return;
+        event.preventDefault();
+    }
+
+    function keepPageScrollPosition() {
+        if (!pageScrollLock) return;
+        var currentY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        if (currentY !== pageScrollLock.scrollY) window.scrollTo(0, pageScrollLock.scrollY);
+    }
+
+    function lockPageScroll() {
+        if (pageScrollLock) return;
+        var body = document.body;
+        var root = document.documentElement;
+        var scrollY = window.pageYOffset || root.scrollTop || 0;
+        pageScrollLock = {
+            scrollY: scrollY,
+            bodyOverflow: body.style.overflow,
+            rootOverflow: root.style.overflow
+        };
+        body.style.overflow = 'hidden';
+        root.style.overflow = 'hidden';
+        document.addEventListener('wheel', preventBackgroundScroll, { capture: true, passive: false });
+        document.addEventListener('touchmove', preventBackgroundScroll, { capture: true, passive: false });
+        window.addEventListener('scroll', keepPageScrollPosition, { passive: true });
+    }
+
+    function unlockPageScroll() {
+        if (!pageScrollLock) return;
+        var lock = pageScrollLock;
+        pageScrollLock = null;
+        document.removeEventListener('wheel', preventBackgroundScroll, true);
+        document.removeEventListener('touchmove', preventBackgroundScroll, true);
+        window.removeEventListener('scroll', keepPageScrollPosition);
+        document.body.style.overflow = lock.bodyOverflow;
+        document.documentElement.style.overflow = lock.rootOverflow;
+        window.scrollTo(0, lock.scrollY);
+    }
+
     function openActionMenu(card) {
         if (!card || isProfilePage() || card.dataset.detailType !== 'dish' || !card.dataset.detailId) return;
+        lockPageScroll();
         ensureActionUi();
         activeCard = card;
         currentCardItem = getCardItem(card);
@@ -536,6 +578,11 @@
         spotlight.classList.add('is-visible');
         backdrop.classList.add('is-visible');
         actionPanel.querySelector('.cc-action-title').textContent = currentCardItem.title || 'Действия с блюдом';
+        var favoriteButton = actionPanel.querySelector('[data-card-action="favorite"]');
+        var alreadyFavorite = isFavorite(card.dataset.detailId);
+        favoriteButton.classList.toggle('is-favorite', alreadyFavorite);
+        favoriteButton.setAttribute('aria-label', alreadyFavorite ? 'Уже в избранном' : 'В избранное');
+        favoriteButton.querySelector('span:last-child').textContent = alreadyFavorite ? 'Уже в избранном' : 'В избранное';
         actionPanel.querySelector('.cc-action-list').hidden = false;
         actionPanel.querySelector('.cc-collection-picker').hidden = true;
         actionPanel.classList.add('is-active');
@@ -559,6 +606,7 @@
             hideDialog.classList.remove('is-active');
             hideDialog.setAttribute('aria-hidden', 'true');
         }
+        unlockPageScroll();
         activeCard = null;
         currentCardItem = null;
     }
