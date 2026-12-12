@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    var LONG_PRESS_MS = 1200;
+    var LONG_PRESS_MS = 600;
     var HIDDEN_KEY = 'icook:hidden-dishes:v1';
     var COLLECTIONS_KEY = 'icook:dish-collections:v1';
     var activePress = null;
@@ -22,10 +22,6 @@
 
     function isInteractiveTarget(target) {
         return !!(target && target.closest('a,button,input,select,textarea,[data-detail-ignore],.edit-pencil-icon'));
-    }
-
-    function isQuantityHoldTarget(target) {
-        return !!(target && target.closest('.qty-control > .qty-btn'));
     }
 
     function detailUrl(card) {
@@ -89,7 +85,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=2026121006';
+        link.href = 'assets/css/content-card-actions.css?v=2026121009';
         document.head.appendChild(link);
     }
 
@@ -593,7 +589,7 @@
     }
 
     document.addEventListener('pointerdown', function (event) {
-        if (isProfilePage() || event.button !== 0 || !event.isPrimary || isQuantityHoldTarget(event.target)) return;
+        if (isProfilePage() || event.button !== 0 || !event.isPrimary || isInteractiveTarget(event.target)) return;
         var card = event.target.closest('.content-detail-card[data-detail-type="dish"][data-detail-id]');
         if (!card) return;
         cancelPress();
@@ -638,6 +634,12 @@
     document.addEventListener('contextmenu', function (event) {
         if (event.target.closest('.content-detail-card[data-detail-type="dish"]')) event.preventDefault();
     });
+
+    document.addEventListener('selectstart', function (event) {
+        if (event.target.closest && event.target.closest('.content-detail-card[data-detail-type="dish"]')) {
+            event.preventDefault();
+        }
+    }, true);
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {

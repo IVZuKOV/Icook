@@ -49,6 +49,8 @@
 .cc-action-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:11010;max-width:calc(100vw - 32px);padding:11px 16px;border:1px solid var(--border-color,rgba(30,64,175,.16));border-radius:12px;background:var(--card-bg,#fff);color:var(--text-main,#1e293b);font:600 13px 'Rubik',sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .18s,transform .18s}
 .cc-action-toast.is-visible{opacity:1;transform:translate(-50%,0)}
 .cc-user-hidden{display:none!important}
+.content-detail-card[data-detail-type="dish"],.content-detail-card[data-detail-type="dish"] *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.content-detail-card[data-detail-type="dish"] .qty-control,.content-detail-card[data-detail-type="dish"] .qty-control *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 .favorites-toolbar{display:flex;align-items:center;gap:8px}
 .cc-favorites-create{min-height:40px;padding:8px 13px;border:1px solid var(--border-color,rgba(30,64,175,.16));border-radius:11px;background:var(--card-bg,#fff);color:var(--neon-dark,#1e3a8a);font:700 13px 'Rubik',sans-serif;cursor:pointer}
 .cc-favorites-create:hover{border-color:var(--neon,#1e40af);background:var(--neon-glow,rgba(30,64,175,.12))}
