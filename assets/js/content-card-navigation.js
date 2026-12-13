@@ -86,7 +86,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=20261213103000';
+        link.href = 'assets/css/content-card-actions.css?v=20261213110000';
         document.head.appendChild(link);
     }
 

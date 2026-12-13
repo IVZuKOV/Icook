@@ -19,7 +19,7 @@
 .cc-action-icon svg{display:block;width:21px;height:21px}
 .cc-action-icon-heart,.cc-action-icon-twins{border-color:var(--neon,#1e40af);background:transparent;color:var(--neon-dark,#1e3a8a)}
 .cc-action-icon-heart svg{stroke:currentColor}
-.cc-action-list>button.is-favorite .cc-action-icon-heart{border-color:var(--neon,#1e40af);color:#e74c3c;box-shadow:0 0 5px color-mix(in srgb,var(--neon,#1e40af) 80%,transparent),0 0 11px color-mix(in srgb,var(--neon,#1e40af) 45%,transparent)}
+.cc-action-list>button.is-favorite .cc-action-icon-heart{border-color:#1e40af;color:#e74c3c;box-shadow:0 0 5px rgba(30,64,175,.85),0 0 11px rgba(30,64,175,.55)}[data-theme="dark"] .cc-action-list>button.is-favorite .cc-action-icon-heart{border-color:#fff;box-shadow:0 0 5px rgba(255,255,255,.9),0 0 11px rgba(255,255,255,.55)}
 .cc-action-list>button.is-favorite .cc-action-icon-heart svg{fill:#e74c3c;stroke:#e74c3c}
 .cc-action-icon-twins svg{display:block;width:24px;height:24px}
 .cc-collection-picker[hidden]{display:none}
