@@ -86,7 +86,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=20261213094500';
+        link.href = 'assets/css/content-card-actions.css?v=20261213103000';
         document.head.appendChild(link);
     }
 
@@ -154,7 +154,7 @@
                 hideDialog.querySelector('.cc-hide-error').textContent = '';
                 var eye = hideDialog.querySelector('.cc-hide-eye');
                 eye.classList.add('is-closed');
-                eye.innerHTML = '<path d="M2 12c2.2 2.4 5.5 4 10 4s7.8-1.6 10-4M5 8l-1.5-2M12 6V3.5M19 8l1.5-2"/>';
+                eye.innerHTML = '<path d="M3 12c2.4 2.8 5.4 4.2 9 4.2s6.6-1.4 9-4.2M5.2 15.5l-1 1.5M12 16.3v2M18.8 15.5l1 1.5"/>';
             });
         });
         hideDialog.querySelector('.cc-hide-reasons').addEventListener('submit', function (event) {
