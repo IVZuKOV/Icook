@@ -86,7 +86,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=20261213110000';
+        link.href = 'assets/css/content-card-actions.css?v=20261213120000';
         document.head.appendChild(link);
     }
 
@@ -152,9 +152,11 @@
             radio.addEventListener('change', function () {
                 hideDialog.querySelector('.cc-hide-confirm').disabled = false;
                 hideDialog.querySelector('.cc-hide-error').textContent = '';
+                var mark = hideDialog.querySelector('.cc-hide-mark');
                 var eye = hideDialog.querySelector('.cc-hide-eye');
-                eye.classList.add('is-closed');
-                eye.innerHTML = '<path d="M3 12c2.4 2.8 5.4 4.2 9 4.2s6.6-1.4 9-4.2M5.2 15.5l-1 1.5M12 16.3v2M18.8 15.5l1 1.5"/>';
+                mark.classList.add('is-selected');
+                eye.classList.add('is-selected');
+                eye.innerHTML = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 20 16-16"/>';
             });
         });
         hideDialog.querySelector('.cc-hide-reasons').addEventListener('submit', function (event) {
@@ -367,8 +369,10 @@
         hideDialog.classList.add('is-active');
         hideDialog.setAttribute('aria-hidden', 'false');
         hideDialog.querySelectorAll('input[name="ccHideReason"]').forEach(function (input) { input.checked = false; });
+        var mark = hideDialog.querySelector('.cc-hide-mark');
         var eye = hideDialog.querySelector('.cc-hide-eye');
-        eye.classList.remove('is-closed');
+        mark.classList.remove('is-selected');
+        eye.classList.remove('is-selected');
         eye.innerHTML = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
         hideDialog.querySelector('.cc-hide-confirm').disabled = true;
         hideDialog.querySelector('.cc-hide-error').textContent = '';
