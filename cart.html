@@ -204,7 +204,7 @@ button, .btn, a, label {
 <link rel="stylesheet" href="assets/css/site-select.css?v=20261105152159">
 <script src="assets/js/site-select.js?v=20261210132126" defer></script>
 <link rel="stylesheet" href="assets/css/site-header.css?v=20261210132126">
-<script src="assets/js/site-header.js?v=20261213150000" defer></script>
+<script src="assets/js/site-header.js?v=20261105152159" defer></script>
 <link rel="stylesheet" href="assets/css/quantity-controls.css?v=20261210132126">
 <script src="assets/js/quantity-hold.js?v=20261126112634" defer></script>
 </head>
@@ -594,6 +594,13 @@ function setCartLayout(cols){
 }
 
 function openCartClearModal(){
+    let cart=[];
+    try{cart=JSON.parse(localStorage.getItem('cart')||'[]');}catch(error){}
+    if(!Array.isArray(cart)||cart.length===0){
+        if(typeof showToast==='function')showToast('Корзина уже пуста');
+        else if(typeof showToastMsg==='function')showToastMsg('Корзина уже пуста');
+        return;
+    }
     const modal=document.getElementById('cartClearModal');
     if(!modal)return;
     modal.classList.add('active');
