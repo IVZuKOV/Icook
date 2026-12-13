@@ -86,7 +86,7 @@
         stylesheetAdded = true;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/content-card-actions.css?v=20261213090000';
+        link.href = 'assets/css/content-card-actions.css?v=20261213094500';
         document.head.appendChild(link);
     }
 
@@ -128,7 +128,7 @@
         hideDialog.innerHTML =
             '<section class="cc-hide-dialog" role="dialog" aria-modal="true" aria-labelledby="ccHideTitle">' +
                 '<button class="cc-hide-close" type="button" aria-label="Закрыть">×</button>' +
-                '<div class="cc-hide-mark" aria-hidden="true">−</div>' +
+                '<div class="cc-hide-mark" aria-hidden="true"><svg class="cc-hide-eye" viewBox="0 0 24 24" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>' +
                 '<h2 id="ccHideTitle">Скрыть блюдо</h2>' +
                 '<p class="cc-hide-description">Будем показывать меньше таких блюд</p>' +
                 '<form class="cc-hide-reasons">' +
@@ -152,6 +152,9 @@
             radio.addEventListener('change', function () {
                 hideDialog.querySelector('.cc-hide-confirm').disabled = false;
                 hideDialog.querySelector('.cc-hide-error').textContent = '';
+                var eye = hideDialog.querySelector('.cc-hide-eye');
+                eye.classList.add('is-closed');
+                eye.innerHTML = '<path d="M2 12c2.2 2.4 5.5 4 10 4s7.8-1.6 10-4M5 8l-1.5-2M12 6V3.5M19 8l1.5-2"/>';
             });
         });
         hideDialog.querySelector('.cc-hide-reasons').addEventListener('submit', function (event) {
@@ -364,6 +367,9 @@
         hideDialog.classList.add('is-active');
         hideDialog.setAttribute('aria-hidden', 'false');
         hideDialog.querySelectorAll('input[name="ccHideReason"]').forEach(function (input) { input.checked = false; });
+        var eye = hideDialog.querySelector('.cc-hide-eye');
+        eye.classList.remove('is-closed');
+        eye.innerHTML = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
         hideDialog.querySelector('.cc-hide-confirm').disabled = true;
         hideDialog.querySelector('.cc-hide-error').textContent = '';
         hideDialog.querySelector('.cc-hide-close').focus();
