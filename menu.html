@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="assets/css/menu.css?v=20261105152159">
     <link rel="stylesheet" href="assets/css/author-avatar.css?v=20261120145819">
     <link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261210132126">
-<script src="assets/js/content-card-navigation.js?v=20261213133000" defer></script>
+<script src="assets/js/content-card-navigation.js?v=20261213131134" defer></script>
     
     <script>
         (function(){
@@ -635,15 +635,64 @@ body{padding-bottom:88px;}
     // --- КАТАЛОГ БЛЮД ---
     let currentCategory = 0;
     let menuDishFeed = null;
+    function chefNameInGenitive(fullName) {
+        var original = String(fullName || '').trim();
+        var parts = original.split(/\s+/);
+        if (!original || parts.length > 2 || parts.some(function (part) { return !/^[А-Яа-яЁё-]+$/.test(part); })) return original;
+
+        var maleNames = {
+            'иван':'ивана','александр':'александра','сергей':'сергея','алексей':'алексея','андрей':'андрея',
+            'дмитрий':'дмитрия','михаил':'михаила','павел':'павла','пётр':'петра','петр':'петра','игорь':'игоря',
+            'артём':'артёма','артем':'артёма','максим':'максима','антон':'антона','владимир':'владимира',
+            'николай':'николая','константин':'константина','евгений':'евгения','денис':'дениса','роман':'романа',
+            'кирилл':'кирилла','василий':'василия','виктор':'виктора','юрий':'юрия','олег':'олега',
+            'фёдор':'фёдора','федор':'федора','степан':'степана','никита':'никиты','илья':'ильи',
+            'лука':'луки','фома':'фомы','савва':'саввы','кузьма':'кузьмы','данила':'данилы','дима':'димы',
+            'миша':'миши','ярослав':'ярослава','георгий':'георгия'
+        };
+        var femaleNames = {
+            'анна':'анны','мария':'марии','елена':'елены','ольга':'ольги','екатерина':'екатерины',
+            'наталья':'натальи','анастасия':'анастасии','татьяна':'татьяны','ирина':'ирины',
+            'светлана':'светланы','дарья':'дарьи','юлия':'юлии','полина':'полины','александра':'александры',
+            'виктория':'виктории','валерия':'валерии','ксения':'ксении','марина':'марины','вера':'веры',
+            'надежда':'надежды','любовь':'любови','софия':'софии','софья':'софьи'
+        };
+        function preserveInitialCase(source, declined) {
+            return source.charAt(0) === source.charAt(0).toLocaleUpperCase('ru-RU')
+                ? declined.charAt(0).toLocaleUpperCase('ru-RU') + declined.slice(1)
+                : declined;
+        }
+
+        var firstKey = parts[0].toLocaleLowerCase('ru-RU');
+        var male = Object.prototype.hasOwnProperty.call(maleNames, firstKey);
+        var female = Object.prototype.hasOwnProperty.call(femaleNames, firstKey);
+        if (!male && !female) return original;
+        var declinedFirst = preserveInitialCase(parts[0], male ? maleNames[firstKey] : femaleNames[firstKey]);
+        if (parts.length === 1) return declinedFirst;
+
+        var surname = parts[1];
+        var lowerSurname = surname.toLocaleLowerCase('ru-RU');
+        var declinedSurname = null;
+        if (male) {
+            if (/(ов|ев|ёв|ин|ын)$/i.test(lowerSurname)) declinedSurname = surname + 'а';
+            else if (/(ский|цкий|ой|ый)$/i.test(lowerSurname)) declinedSurname = surname.slice(0, -2) + 'ого';
+        } else {
+            if (/(ова|ева|ёва|ина|ына)$/i.test(lowerSurname)) declinedSurname = surname.slice(0, -1) + 'ой';
+            else if (/ская$/i.test(lowerSurname)) declinedSurname = surname.slice(0, -2) + 'ой';
+            else if (/цкая$/i.test(lowerSurname)) declinedSurname = surname.slice(0, -2) + 'ой';
+            else if (/ая$/i.test(lowerSurname)) declinedSurname = surname.slice(0, -2) + 'ой';
+        }
+        return declinedSurname ? declinedFirst + ' ' + declinedSurname : original;
+    }
+
     const selectedChef = Math.max(0, parseInt(new URLSearchParams(location.search).get('seller_id'), 10) || 0);
     if (selectedChef) {
         fetch('/api/chefs.php?seller_id=' + selectedChef).then(function (response) { return response.json(); }).then(function (data) {
             if (!data.success || !data.chefs.length) return;
-            var context = document.createElement('p');
-            context.style.cssText = 'color:var(--text-muted);margin-top:12px;';
-            context.textContent = 'Повар: ' + data.chefs[0].name + ' · ';
-            var back = document.createElement('a'); back.href = 'chefs.html'; back.textContent = 'Все повара';
-            context.appendChild(back); document.querySelector('.section-title').parentElement.appendChild(context);
+            var chefName = document.createElement('p');
+            chefName.style.cssText = "margin:8px 0 0;font:800 24px 'Rubik',sans-serif;color:var(--neon-dark);text-shadow:0 0 8px rgba(30,64,175,0.3);";
+            chefName.textContent = chefNameInGenitive(data.chefs[0].name);
+            document.querySelector('.section-title').parentElement.appendChild(chefName);
         }).catch(function () {});
     }
 
