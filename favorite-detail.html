@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/css/quantity-controls.css?v=20261210132126">
 <link rel="stylesheet" href="assets/css/content-card-layout.css?v=20261210132126">
 <script src="assets/js/quantity-hold.js?v=20261126112634" defer></script>
-<script src="assets/js/site-header.js?v=20261105152159" defer></script>
+<script src="assets/js/site-header.js?v=20261213142049" defer></script>
 <style>
 :root{--neon:#1e40af;--neon-dark:#1e3a8a;--neon-glow:rgba(30,64,175,.12);--bg:#fff;--text-main:#1e293b;--text-muted:#64748b;--card-bg:#f8fafc;--header-bg:rgba(255,255,255,.95);--border-color:rgba(30,64,175,.12)}
 [data-theme=dark]{--neon:#fff;--neon-dark:#e2e8f0;--neon-glow:rgba(255,255,255,.15);--bg:#0f172a;--text-main:#f8fafc;--text-muted:#94a3b8;--card-bg:#1e293b;--header-bg:rgba(15,23,42,.95);--border-color:rgba(255,255,255,.15)}
@@ -51,6 +51,8 @@
 .bottom-bar .header-right{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:4px}
 .bottom-bar .catalog-btn,.bottom-bar .icon-btn,.bottom-bar .user-btn-wrap{width:40px;height:40px;min-width:40px;background:transparent;border:0;border-radius:50%;box-shadow:none;color:var(--neon-dark);display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
 .bottom-bar .catalog-btn:hover,.bottom-bar .icon-btn:hover{background:var(--neon-glow);transform:scale(1.05)}
+.bottom-bar .catalog-btn,.bottom-bar .icon-btn{-webkit-tap-highlight-color:transparent;appearance:none}
+.bottom-bar .catalog-btn:active,.bottom-bar .icon-btn:active,.bottom-bar .catalog-btn:focus,.bottom-bar .icon-btn:focus,.bottom-bar .catalog-btn:focus-visible,.bottom-bar .icon-btn:focus-visible{background:var(--neon-glow);border-radius:50%;outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .bottom-bar .user-btn-letter{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;font-weight:800}
 .bottom-bar svg{width:20px;height:20px}
 #cartBadge{position:absolute;top:-4px;right:-4px;z-index:2;width:16px;height:16px;border-radius:50%;background:#e60023;color:#fff;font-size:9px;font-weight:bold;display:flex;align-items:center;justify-content:center}
